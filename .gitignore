@@ -1,11 +1,10 @@
-# Instructor datasets (kept locally; do not redistribute)
+# Optional dataset not used by the current implementation
 /IC Images/
-/Larger IC dataset/
 /data/
 /datasets/
 
 # Generated experiments, cached features, predictions, and model weights
-/artifacts/
+/artifacts/*
 /predictions.csv
 /*predictions*.csv
 *.pt
@@ -50,3 +49,18 @@ Thumbs.db
 *.tar
 *.tar.gz
 *.tgz
+
+# Small inference/reproducibility files shared with the group
+!/artifacts/classifier.joblib
+!/artifacts/config.json
+!/artifacts/protocol.json
+!/artifacts/assignments.csv
+!/artifacts/inner_assignments.csv
+!/artifacts/metrics.json
+!/artifacts/final_selection.json
+!/artifacts/provenance.json
+!/artifacts/features_metadata.json
+!/artifacts/primary_validation_predictions.csv
+!/artifacts/cohort_validation_predictions.csv
+!/artifacts/primary_confusion_matrix.png
+!/artifacts/cohort_confusion_matrix.png

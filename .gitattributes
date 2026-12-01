@@ -1,0 +1,8 @@
+*.png binary
+*.PNG binary
+*.jpg binary
+*.jpeg binary
+
+# Preserve hash-checked split CSV bytes on every platform
+*.csv -text
+*.joblib binary

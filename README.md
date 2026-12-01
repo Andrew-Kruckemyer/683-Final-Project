@@ -2,11 +2,23 @@
 
 This is a fresh implementation using **only `Larger IC dataset`**. It uses a frozen pretrained ResNet50 encoder and a small regularized classifier. No API service or paid inference is used. The `IC Images` dataset is not used. Both source image folders remain untouched.
 
-## Repository contents
+## Repository contents and quick start
 
-This repository includes the source code, dependency specifications, and documentation. Instructor datasets, model weights, cached features, generated predictions, and the `artifacts/` directory are intentionally excluded by `.gitignore` and remain local. The results below describe the recorded development run; those generated files are not bundled with a clone.
+The repository includes the **112-image larger dataset**, source code, dependency files, the fitted small classifier, frozen configuration/split assignments, and recorded metrics/figures. The optional smaller dataset is not used by this implementation and remains local. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
 
-After cloning, obtain the instructor-provided dataset separately and place it at `Larger IC dataset/Authentic/` and `Larger IC dataset/Counterfeit/` under the project root. Create the environment, then run `prepare`, `extract`, and `train` in order before prediction. Run the documented batch checks locally before `verify.py`; verification requires the generated outputs. No trained checkpoint is included in Git.
+Groupmates can clone the repository and run prediction without retraining the classifier:
+
+```bash
+git clone https://github.com/Andrew-Kruckemyer/683-Final-Project.git
+cd 683-Final-Project
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python detect.py predict --input "Larger IC dataset" --output predictions.csv
+```
+
+The first prediction automatically downloads the public ResNet50 weights (~98 MB). Subsequent predictions work offline. This command predicts the development images with the full-data refit; it does not measure unseen accuracy.
+
+To reproduce training/evaluation, reuse the included frozen assignments and run `detect.py extract` followed by `detect.py train`. **Do not run `prepare` after cloning:** the protocol is already included. Intermediate features and fold models are regenerated locally. `verify.py` checks the full original development run, including smoke fixtures; those additional local fixtures are not included in the repository, so verification is not a fresh-clone setup command.
 
 ## Actual results
 
@@ -19,7 +31,7 @@ Counterfeit (1) is positive. Primary confusion matrix, rows=true, columns=predic
 
 Always predicting authentic gives 70/106 = 66.04% accuracy and zero counterfeit recall. The primary model beats that accuracy by only three images (2.83 percentage points), while detecting 22 counterfeit images and falsely flagging 19 authentic ones. The higher primary score should not be advertised as supplier-independent accuracy. No unseen instructor test set was found or accessed. Scores from earlier entirely-package-held-out experiments are not directly comparable to this different evaluation target, grouping, encoder and sample count.
 
-The labeled confusion-matrix figure is generated locally at `artifacts/primary_confusion_matrix.png`.
+![Primary confusion matrix](artifacts/primary_confusion_matrix.png)
 
 ## Run
 
@@ -32,13 +44,13 @@ python3 -m venv .venv
 
 The complete dependency lock was generated on macOS/arm64; `requirements.txt` lists main pinned packages if a transitive wheel is unavailable on another platform. No API key is required. A first extraction without saved weights downloads the public ~98 MB ResNet50 checkpoint. Saved weights support offline prediction. CPU inference and Mac MPS feature extraction were executed; CUDA is selectable where available.
 
-On the original development machine, the audit and assignments are already frozen. On a fresh clone, run `prepare` first. Do not run it again over an existing protocol:
+The frozen audit assignments and protocol are included in this repository. After cloning, skip `prepare` and start with `extract` for a training reproduction. Use `prepare` only for an entirely new experiment directory without an existing protocol:
 
 ```bash
 # Only for an initial empty artifacts directory:
 .venv/bin/python detect.py prepare
 
-# Recompute fixed image features, or use the supplied features.npy:
+# Generate fixed image features (features.npy is not tracked):
 .venv/bin/python detect.py extract --device auto
 
 # Refit/evaluate using the saved assignments and inner selection:
@@ -48,7 +60,7 @@ On the original development machine, the audit and assignments are already froze
 .venv/bin/python detect.py predict --input "/path/to/images" --output new_predictions.csv
 ```
 
-Use `--device cpu`, `--device mps`, or `--device cuda` with extraction/prediction if desired. Training uses CPU and saved features. Rerunning `train` overwrites generated models/results; copy the artifacts directory first if preserving a run. `prepare` refuses to overwrite a frozen protocol. The original source images are never edited.
+Use `--device cpu`, `--device mps`, or `--device cuda` with extraction/prediction if desired. Training uses CPU and saved features. Rerunning `train` overwrites generated models/results; copy the artifacts directory first if preserving a run. `prepare` refuses to overwrite a frozen protocol. The original source images are never edited. The dataset committed here retains the instructor-provided file bytes.
 
 The batch command writes exactly `image_id,predicted_label` (0 authentic, 1 counterfeit). Relative paths preserve repeated basenames in subfolders. Case-insensitive PNG, JPG/JPEG, BMP, TIF/TIFF and WEBP are supported. Non-images are ignored; corrupt supported files raise an error rather than silently losing a prediction. Empty input produces a header-only CSV; multiframe files use the first frame. Only pixel content enters feature extraction. Filenames, labels, source codes, package IDs and paths are used for organization/evaluation, never for classification. EXIF orientation is applied and transparency composited on white.
 

@@ -1,0 +1,26 @@
+{
+  "seed": 683,
+  "encoder": "ResNet50 ImageNet1K V2",
+  "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+  "input_size": 448,
+  "features": "last_feature_map_spatial_mean_and_std_4096",
+  "crop": "largest_border_contrast_component_threshold30_margin12percent",
+  "C": [
+    0.001,
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "scaling": [
+    "standard",
+    "unit_norm"
+  ],
+  "class_weight": [
+    null,
+    "balanced"
+  ],
+  "threshold": 0.5,
+  "selection": "inner grouped pooled accuracy, balanced accuracy then F1 tie breaks; stable candidate order",
+  "evaluation": "3 primary grouped folds; 2 training-only inner folds; separate 3 conservative cohort folds; singleton-family cohorts training-only"
+}

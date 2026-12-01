@@ -1,0 +1,271 @@
+{
+  "frozen_utc": "2026-12-01T00:03:43.305240+00:00",
+  "config_sha256": "e319ae7a9808f7587c8ed8c53d8e0394f50d91757748985fb2b3ba4361a2dfbf",
+  "assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
+  "objective": "New grouped chips/captures in represented families, within this collection; secondary broader marking/source-cohort holdout.",
+  "single_cohort_family": "48QFP six images training-only in all folds; no independent group available. Never scored as held-out.",
+  "selection": "One fixed pretrained encoder. Classifier selected in training-only inner grouped folds. No outer metric used for selection.",
+  "caution": "56 filename chip IDs are unverified; 35 conservative primary groups, 15 broader cohorts. Shared lot/source cues remain. Similarity hashes flag common silhouettes, not established identity.",
+  "positive_label": 1,
+  "official_test": "None found; small dataset excluded entirely.",
+  "grid": [
+    {
+      "C": 0.001,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "C": 0.001,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.001,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "C": 0.001,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.01,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "C": 0.01,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.01,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "C": 0.01,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "linear",
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": null
+    },
+    {
+      "classifier": "linear",
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": "balanced"
+    },
+    {
+      "classifier": "rbf",
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 0.1,
+      "scaling": "standard",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 0.1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 1,
+      "scaling": "standard",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 1,
+      "scaling": "unit_norm",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 10,
+      "scaling": "standard",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": null,
+      "gamma": "scale"
+    },
+    {
+      "classifier": "rbf",
+      "C": 10,
+      "scaling": "unit_norm",
+      "class_weight": "balanced",
+      "gamma": "scale"
+    }
+  ],
+  "extension_utc": "2026-12-01T00:05:28.417440+00:00",
+  "extension_reason": "Initial logistic results retained in logistic_initial. Compare SVM heads with settings/estimator chosen only on inner folds; same outer folds. Development comparison after inspecting logistic result, not a fresh test."
+}
