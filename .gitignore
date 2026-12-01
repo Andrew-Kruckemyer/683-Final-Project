@@ -1,0 +1,52 @@
+# Instructor datasets (kept locally; do not redistribute)
+/IC Images/
+/Larger IC dataset/
+/data/
+/datasets/
+
+# Generated experiments, cached features, predictions, and model weights
+/artifacts/
+/predictions.csv
+/*predictions*.csv
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.pkl
+*.pickle
+*.npy
+*.npz
+
+# Python environments, caches, and build output
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+.aws/
+.idea/
+.vscode/
+
+# Operating-system files and dataset archives
+.DS_Store
+._*
+Thumbs.db
+*.zip
+*.tar
+*.tar.gz
+*.tgz
