@@ -1,6 +1,7 @@
 """Evaluate and run the Task 2 ResNet50 and surface-texture classifier."""
 
 import argparse
+import hashlib
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -8,7 +9,9 @@ from pathlib import Path
 import joblib
 import numpy as np
 from scipy.ndimage import gaussian_filter
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import Normalizer, StandardScaler
 from threadpoolctl import threadpool_limits
@@ -25,6 +28,13 @@ GRADIENT_SIGMAS = (1.0, 3.0)
 ORIENTATION_BINS = 9
 TEXTURE_DIM = 10 * len(LBP_RADII) + ORIENTATION_BINS * len(GRADIENT_SIGMAS)
 TEXTURE_WEIGHTS = (0.25, 0.50, 1.0)
+THRESHOLD_CANDIDATES = tuple(round(value, 2) for value in np.arange(0.10, 0.91, 0.05))
+MIN_INNER_RECALL = 0.60
+CALIBRATION_FOLDS = 2
+TASK1_LABEL_FINGERPRINTS = {
+    "primary": "c16eeabb500713f974405ea600ab0489dbfbe74bcd20bec1be30a799ead6b058",
+    "cohort": "7776cda3f15c233516b79106471ef6998d17207c33aadace1b7507697339456b",
+}
 # Each evaluation names the grouping and fold columns in the Task 1 assignments.
 EVALUATIONS = (
     ("primary", "group", "fold"),
@@ -131,30 +141,149 @@ def classifier(params):
     return make_pipeline(preprocessor, head)
 
 
-def select(features, labels, splits, grid):
+class GroupedCalibrationUnavailable(ValueError):
+    pass
+
+
+def grouped_calibration_splits(features, labels, groups):
+    splitter = StratifiedGroupKFold(
+        n_splits=CALIBRATION_FOLDS,
+        shuffle=True,
+        random_state=baseline.SEED,
+    )
+    splits = list(splitter.split(features, labels, groups))
+    for fold, (fit_indices, calibration_indices) in enumerate(splits, start=1):
+        fit_label_count = np.unique(labels[fit_indices]).size
+        calibration_label_count = np.unique(labels[calibration_indices]).size
+        if fit_label_count < 2 or calibration_label_count < 2:
+            raise GroupedCalibrationUnavailable(
+                f"Grouped SVM calibration fold {fold} has "
+                f"{fit_label_count} label(s) for fitting and "
+                f"{calibration_label_count} for calibration"
+            )
+    return splits
+
+
+def fit_classifier(params, features, labels, groups):
+    model = classifier(params)
+    if params.get("classifier") in {"linear", "rbf"}:
+        calibration_splits = grouped_calibration_splits(features, labels, groups)
+        model = CalibratedClassifierCV(
+            estimator=model,
+            method="sigmoid",
+            cv=calibration_splits,
+            ensemble=False,
+        )
+    return model.fit(features, labels)
+
+
+def selection_key(row):
+    metrics = row["metrics"]
+    meets_recall_floor = metrics["recall"] >= MIN_INNER_RECALL
+    if meets_recall_floor:
+        return (
+            1,
+            metrics["precision"],
+            metrics["accuracy"],
+            metrics["balanced_accuracy"],
+            metrics["recall"],
+            row["threshold"],
+        )
+    return (
+        0,
+        metrics["recall"],
+        metrics["precision"],
+        metrics["accuracy"],
+        metrics["balanced_accuracy"],
+        row["threshold"],
+    )
+
+
+def select(features, labels, groups, splits, grid):
     scored_indices = np.concatenate([indices for _, indices in splits])
+    full_training_indices = np.unique(
+        np.concatenate(
+            [
+                np.concatenate((train_indices, validation_indices))
+                for train_indices, validation_indices in splits
+            ]
+        )
+    )
     search = []
     for params in grid:
-        predictions = np.full(len(labels), -1)
+        if params.get("classifier") in {"linear", "rbf"}:
+            calibration_training_sets = [
+                train_indices for train_indices, _ in splits
+            ]
+            calibration_training_sets.append(full_training_indices)
+            try:
+                for indices in calibration_training_sets:
+                    grouped_calibration_splits(
+                        features[indices], labels[indices], groups[indices]
+                    )
+            except GroupedCalibrationUnavailable as error:
+                search.append(
+                    {
+                        "params": params,
+                        "skipped": True,
+                        "skip_reason": str(error),
+                    }
+                )
+                continue
+
+        scores = np.full(len(labels), np.nan)
         for train_indices, validation_indices in splits:
-            model = classifier(params).fit(features[train_indices], labels[train_indices])
-            predictions[validation_indices] = model.predict(features[validation_indices])
+            model = fit_classifier(
+                params,
+                features[train_indices],
+                labels[train_indices],
+                groups[train_indices],
+            )
+            scores[validation_indices] = baseline.probability_like(
+                model, features[validation_indices]
+            )
+
+        threshold_results = []
+        for threshold in THRESHOLD_CANDIDATES:
+            predictions = (scores[scored_indices] >= threshold).astype(int)
+            metrics = baseline.metrics(labels[scored_indices], predictions)
+            threshold_results.append(
+                {
+                    "threshold": threshold,
+                    "metrics": metrics,
+                }
+            )
+
+        threshold_selection = max(threshold_results, key=selection_key)
         search.append(
             {
                 "params": params,
-                "metrics": baseline.metrics(
-                    labels[scored_indices], predictions[scored_indices]
+                "threshold": threshold_selection["threshold"],
+                "metrics": threshold_selection["metrics"],
+                "minimum_recall_met": (
+                    threshold_selection["metrics"]["recall"] >= MIN_INNER_RECALL
                 ),
+                "threshold_search": threshold_results,
             }
         )
 
-    best = max(
-        search,
-        key=lambda row: tuple(
-            row["metrics"][key] for key in ("accuracy", "balanced_accuracy", "f1")
-        ),
-    )
+    eligible_search = [row for row in search if "metrics" in row]
+    if not eligible_search:
+        raise ValueError(
+            "No classifier candidates could be evaluated; grouped SVM "
+            "calibration was unavailable and no uncalibrated fallback exists"
+        )
+    best = max(eligible_search, key=selection_key)
     return best, search
+
+
+def task1_prediction_fingerprint(rows):
+    fields = ("image_id", "true_label", "predicted_label", "fold", "group")
+    content = "".join(
+        "\t".join(row[field] for field in fields) + "\n"
+        for row in sorted(rows, key=lambda row: row["image_id"])
+    )
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
 def saved_inner_splits(records, evaluation, fold, rows, groups, outer_train):
@@ -233,6 +362,10 @@ def evaluate_split(name, key, fold_key, rows, labels, features, grid, inner, out
 
     task1_rows = baseline.csvread(baseline.OUT / f"{name}_validation_predictions.csv")
     task1_by_image_id = {row["image_id"]: row for row in task1_rows}
+    if task1_prediction_fingerprint(task1_rows) != TASK1_LABEL_FINGERPRINTS[name]:
+        raise ValueError(
+            f"Task 1 {name} validation labels do not match the frozen original predictions"
+        )
     if (
         len(task1_rows) != len(task1_by_image_id)
         or set(task1_by_image_id) != {rows[index]["image_id"] for index in eligible}
@@ -252,19 +385,29 @@ def evaluate_split(name, key, fold_key, rows, labels, features, grid, inner, out
         ):
             raise ValueError(f"Leaking groups or chip views in {name} fold {fold}")
         splits = saved_inner_splits(inner, name, fold, rows, groups, train_indices)
-        best, searches[str(fold)] = select(features, labels, splits, grid)
-        model = classifier(best["params"]).fit(
-            features[train_indices], labels[train_indices]
+        best, searches[str(fold)] = select(
+            features, labels, groups, splits, grid
         )
-        predicted[validation_indices] = model.predict(features[validation_indices])
+        model = fit_classifier(
+            best["params"],
+            features[train_indices],
+            labels[train_indices],
+            groups[train_indices],
+        )
+        threshold = best["threshold"]
         scores[validation_indices] = baseline.probability_like(
             model, features[validation_indices]
         )
+        predicted[validation_indices] = (
+            scores[validation_indices] >= threshold
+        ).astype(int)
         fold_metrics.append(
             {
                 "fold": int(fold),
                 "training_count": len(train_indices),
                 "validation_groups": len(set(groups[validation_indices])),
+                "selected_threshold": threshold,
+                "minimum_recall_met": best["minimum_recall_met"],
                 "selected": best,
                 **baseline.metrics(labels[validation_indices], predicted[validation_indices]),
             }
@@ -344,6 +487,15 @@ def evaluate(args):
             "task1_assignments_sha256": protocol["assignments_sha256"],
             "task1_inner_assignments_sha256": baseline.sha(inner_path),
             "task1_protocol_sha256": baseline.sha(baseline.OUT / "protocol.json"),
+            "task1_primary_predictions_sha256": baseline.sha(
+                baseline.OUT / "primary_validation_predictions.csv"
+            ),
+            "task1_cohort_predictions_sha256": baseline.sha(
+                baseline.OUT / "cohort_validation_predictions.csv"
+            ),
+            "task1_primary_label_fingerprint": TASK1_LABEL_FINGERPRINTS["primary"],
+            "task1_cohort_label_fingerprint": TASK1_LABEL_FINGERPRINTS["cohort"],
+            "task1_metrics_sha256": baseline.sha(baseline.OUT / "metrics.json"),
             "task2_source_sha256": baseline.sha(__file__),
             "patch_centers": PATCH_CENTERS,
             "maximum_patch_side": PATCH_SIZE,
@@ -352,7 +504,16 @@ def evaluate(args):
             "orientation_bins": ORIENTATION_BINS,
             "texture_dimensions": TEXTURE_DIM,
             "texture_weights": TEXTURE_WEIGHTS,
-            "selection": "Saved Task 1 inner folds; pooled accuracy, balanced accuracy, F1",
+            "threshold_candidates": THRESHOLD_CANDIDATES,
+            "minimum_inner_counterfeit_recall": MIN_INNER_RECALL,
+            "svm_probability_calibration": (
+                f"Sigmoid calibration with {CALIBRATION_FOLDS} stratified group folds"
+            ),
+            "selection": (
+                "Saved Task 1 inner folds; maximize precision among candidates with "
+                "recall >= minimum, then accuracy and balanced accuracy; if none meet "
+                "the recall floor, maximize recall first"
+            ),
         },
     )
 
@@ -381,10 +542,17 @@ def evaluate(args):
         refit_splits = baseline.inner_splits(
             rows, np.arange(len(rows)), "group", baseline.SEED + 10
         )
-        best, search = select(features, labels, refit_splits, grid)
-        model = classifier(best["params"]).fit(features, labels)
+        primary_groups = np.array([row["group"] for row in rows])
+        best, search = select(
+            features, labels, primary_groups, refit_splits, grid
+        )
+        model = fit_classifier(best["params"], features, labels, primary_groups)
     joblib.dump(
-        {"model": model, "encoder_sha256": encoder_sha256},
+        {
+            "model": model,
+            "threshold": best["threshold"],
+            "encoder_sha256": encoder_sha256,
+        },
         args.artifacts / "classifier.joblib",
         compress=3,
     )
@@ -405,7 +573,12 @@ def predict(args):
             features = np.concatenate(
                 (baseline.feature(path, encoder, device), texture_feature(path))
             )
-            label = int(checkpoint["model"].predict(features.reshape(1, -1))[0])
+            score = float(
+                baseline.probability_like(
+                    checkpoint["model"], features.reshape(1, -1)
+                )[0]
+            )
+            label = int(score >= checkpoint["threshold"])
             rows.append(
                 {
                     "image_id": path.relative_to(args.input).as_posix(),

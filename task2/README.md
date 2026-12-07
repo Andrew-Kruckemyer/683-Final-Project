@@ -41,10 +41,24 @@ Masking alone introduced 11 new errors on the primary split. Adding texture to t
 From the repository root, use Python 3.12 and the dependencies in [the project setup](../README.md#run). The evaluation uses the Task 1 ResNet feature cache if its hash matches the saved metadata. Otherwise, it computes the features from the bundled dataset and the public ResNet50 weights. The weights download on first use if absent. Use `--device cpu` to force CPU inference.
 
 ```bash
-.venv/bin/python -m task2.texture evaluate
-.venv/bin/python -m task2.texture predict --input "/path/to/images" --output texture_predictions.csv
+.venv/scripts/python -m task2.texture evaluate
+.venv/scripts/python -m task2.texture predict --input "/path/to/images" --output texture_predictions.csv
 ```
 
 The prediction command uses the Task 2 classifier refitted on all development images. It writes `image_id,predicted_label` with paths relative to the input folder and one prediction per supported image. See the [Task 1 README](../README.md#run) for the supported image formats. The refit’s tuning score is separate from the held-out accuracy reported above.
 
 The [run configuration](artifacts/config.json), [metrics and paired error counts](artifacts/metrics.json), and per-image results for the [primary](artifacts/primary_validation_predictions.csv) and [cohort](artifacts/cohort_validation_predictions.csv) splits are included with the [fitted classifier](artifacts/classifier.joblib). Task 1 prediction remains available via `detect.py predict`.
+
+## Precision-oriented threshold selection and calibration
+
+The precision-oriented experiment uses the saved grouped inner folds to tune thresholds from 0.10 to 0.90. It selects the highest-precision candidate with counterfeit recall of at least 60%, then breaks ties by accuracy and balanced accuracy. If no candidate reaches the recall floor, the saved search records that and prioritizes recall first. The threshold is chosen using only each outer training portion and then applied to that fold's held-out images.
+
+Task 2 SVM heads use sigmoid probability calibration with two stratified group folds inside the training portion. If either calibration fold lacks one of the labels, that SVM configuration is skipped and the search continues with the remaining candidates, including the existing LogisticRegression models. It does not split related groups or silently substitute uncalibrated SVM margins. The Task 1 baseline prediction labels are fingerprint-checked against the original frozen primary and cohort validation predictions; Task 2 records their file hashes in its run configuration.
+
+Run this experiment into a separate directory to preserve previous Task 2 results:
+
+```powershell
+.\.venv\Scripts\python.exe -m task2.texture evaluate --artifacts task2/artifacts/precision_run --device cpu
+```
+
+Threshold selection can trade accuracy for precision and does not guarantee better outer-fold results. The saved outer folds have already been examined during development, so a new independent test set is needed for an unbiased final claim.

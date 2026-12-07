@@ -57,6 +57,11 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def sha_text(p):
+    content = Path(p).read_text(encoding="utf-8")
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
 def read(p):
     return json.loads(Path(p).read_text())
 
@@ -285,7 +290,7 @@ def prepare(args):
         OUT / "protocol.json",
         dict(
             frozen_utc=datetime.now(timezone.utc).isoformat(),
-            config_sha256=sha(OUT / "config.json"),
+            config_sha256=sha_text(OUT / "config.json"),
             assignments_sha256=sha(OUT / "assignments.csv"),
             objective="New grouped chips/captures in represented families, within this collection; secondary broader marking/source-cohort holdout.",
             single_cohort_family="48QFP six images training-only in all folds; no independent group available. Never scored as held-out.",
@@ -340,7 +345,7 @@ def setup():
     p = read(OUT / "protocol.json")
     assert (
         sha(OUT / "assignments.csv") == p["assignments_sha256"]
-        and sha(OUT / "config.json") == p["config_sha256"]
+        and sha_text(OUT / "config.json") == p["config_sha256"]
     )
     for r in rows:
         assert sha(ROOT / r["path"]) == r["sha256"]

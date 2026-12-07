@@ -1,12 +1,12 @@
 {
-  "python": "3.12.1 (v3.12.1:2305ca5144, Dec  7 2023, 17:23:38) [Clang 13.0.0 (clang-1300.0.29.30)]",
-  "platform": "macOS-26.6.2-arm64-arm-64bit",
-  "source_sha256": "6b990c79335c3b7996708fa01c600614da8a52af27cdacebd59d5f8e48d7f98e",
+  "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "source_sha256": "0a90de51aa132bbe70ee0492c7a3b934ae5cf8507061f4d5bd8d7d871af51a71",
   "features": {
     "config_sha256": "e319ae7a9808f7587c8ed8c53d8e0394f50d91757748985fb2b3ba4361a2dfbf",
     "assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
     "encoder_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
-    "features_sha256": "caf66e1299521959fbcc30ae708a99c480ca5862dc728e3d6bfae5e6c4b0bca0",
+    "features_sha256": "6e740a183dc60bcb855300dfd1d5bccd561e5e5a3d9832eab553b40fc5ece59f",
     "image_ids": [
       "Authentic/A-D-08DIP-01B-SM.png",
       "Authentic/A-D-08DIP-01F-SM.png",
@@ -121,7 +121,7 @@
       "Counterfeit/C-T-64QFP-43B-D.png",
       "Counterfeit/C-T-64QFP-43F-D.png"
     ],
-    "device": "mps"
+    "device": "cpu"
   },
-  "classifier_sha256": "0327b26c2aa06f57336f8208c6df9ee103367e2dafbf45d047e50d6d56dab702"
+  "classifier_sha256": "7e8ae96bd3803b8708d0a49e5b91d6bd7a47b703b8706655b8fee6283c2af51e"
 }
