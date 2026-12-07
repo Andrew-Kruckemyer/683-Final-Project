@@ -1,0 +1,595 @@
+{
+  "positive_label": 1,
+  "confusion_matrix_labels": [
+    0,
+    1
+  ],
+  "resnet_feature_source": "Task 1 feature cache (mps)",
+  "evaluations": {
+    "primary": {
+      "task1": {
+        "sample_count": 106,
+        "accuracy": 0.6886792452830188,
+        "precision": 0.5365853658536586,
+        "recall": 0.6111111111111112,
+        "f1": 0.5714285714285714,
+        "balanced_accuracy": 0.6698412698412699,
+        "confusion_matrix": [
+          [
+            51,
+            19
+          ],
+          [
+            14,
+            22
+          ]
+        ]
+      },
+      "task2": {
+        "sample_count": 106,
+        "accuracy": 0.6981132075471698,
+        "precision": 0.5476190476190477,
+        "recall": 0.6388888888888888,
+        "f1": 0.5897435897435898,
+        "balanced_accuracy": 0.6837301587301587,
+        "confusion_matrix": [
+          [
+            51,
+            19
+          ],
+          [
+            13,
+            23
+          ]
+        ]
+      },
+      "delta": {
+        "accuracy": 0.009433962264150941,
+        "precision": 0.011033681765389103,
+        "recall": 0.02777777777777768,
+        "f1": 0.01831501831501836,
+        "balanced_accuracy": 0.01388888888888884
+      },
+      "task2_folds": [
+        {
+          "fold": 0,
+          "training_count": 76,
+          "validation_groups": 4,
+          "selected": {
+            "params": {
+              "classifier": "rbf",
+              "C": 10,
+              "scaling": "standard",
+              "class_weight": null,
+              "gamma": "scale",
+              "texture_weight": 0.25
+            },
+            "metrics": {
+              "sample_count": 70,
+              "accuracy": 0.7857142857142857,
+              "precision": 0.6363636363636364,
+              "recall": 0.875,
+              "f1": 0.7368421052631579,
+              "balanced_accuracy": 0.8070652173913043,
+              "confusion_matrix": [
+                [
+                  34,
+                  12
+                ],
+                [
+                  3,
+                  21
+                ]
+              ]
+            }
+          },
+          "sample_count": 36,
+          "accuracy": 0.75,
+          "precision": 0.5714285714285714,
+          "recall": 1.0,
+          "f1": 0.7272727272727273,
+          "balanced_accuracy": 0.8125,
+          "confusion_matrix": [
+            [
+              15,
+              9
+            ],
+            [
+              0,
+              12
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "training_count": 74,
+          "validation_groups": 16,
+          "selected": {
+            "params": {
+              "classifier": "linear",
+              "C": 0.1,
+              "scaling": "standard",
+              "class_weight": null,
+              "texture_weight": 0.5
+            },
+            "metrics": {
+              "sample_count": 66,
+              "accuracy": 0.8181818181818182,
+              "precision": 0.7272727272727273,
+              "recall": 0.7272727272727273,
+              "f1": 0.7272727272727273,
+              "balanced_accuracy": 0.7954545454545454,
+              "confusion_matrix": [
+                [
+                  38,
+                  6
+                ],
+                [
+                  6,
+                  16
+                ]
+              ]
+            }
+          },
+          "sample_count": 38,
+          "accuracy": 0.7105263157894737,
+          "precision": 0.5238095238095238,
+          "recall": 0.9166666666666666,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.766025641025641,
+          "confusion_matrix": [
+            [
+              16,
+              10
+            ],
+            [
+              1,
+              11
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "training_count": 80,
+          "validation_groups": 14,
+          "selected": {
+            "params": {
+              "C": 0.001,
+              "scaling": "unit_norm",
+              "class_weight": null,
+              "texture_weight": 0.25
+            },
+            "metrics": {
+              "sample_count": 72,
+              "accuracy": 0.6944444444444444,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "balanced_accuracy": 0.5,
+              "confusion_matrix": [
+                [
+                  50,
+                  0
+                ],
+                [
+                  22,
+                  0
+                ]
+              ]
+            }
+          },
+          "sample_count": 32,
+          "accuracy": 0.625,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5,
+          "confusion_matrix": [
+            [
+              20,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        }
+      ],
+      "task2_fold_accuracy_sample_std": 0.06389825563304151,
+      "paired_changes": {
+        "fixed": 1,
+        "regressed": 0,
+        "by_group": {
+          "A-D-08DIP-01": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-02": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-03": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-04": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-05": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-06": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-07": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-08": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-09": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-08DIP-10": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-16SOIC-06": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-16SOIC-07": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-14": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-15": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-16": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-17": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-18": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-24to33": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-34": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-35": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-J-28SOP-01": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-J-28SOP-02": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-J-28SOP-03": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-O-08DIP-21to23": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-E-16SOIC-08": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-E-16SOIC-09": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-E-16SOIC-10": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-O-08DIP-36to48": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-08DIP-11": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-28SOP-04": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-28SOP-05": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-12-40-41": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-13-42": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-43": {
+            "fixed": 1,
+            "regressed": 0
+          }
+        }
+      }
+    },
+    "cohort": {
+      "task1": {
+        "sample_count": 106,
+        "accuracy": 0.4339622641509434,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "balanced_accuracy": 0.32857142857142857,
+        "confusion_matrix": [
+          [
+            46,
+            24
+          ],
+          [
+            36,
+            0
+          ]
+        ]
+      },
+      "task2": {
+        "sample_count": 106,
+        "accuracy": 0.4339622641509434,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "balanced_accuracy": 0.32857142857142857,
+        "confusion_matrix": [
+          [
+            46,
+            24
+          ],
+          [
+            36,
+            0
+          ]
+        ]
+      },
+      "delta": {
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "balanced_accuracy": 0.0
+      },
+      "task2_folds": [
+        {
+          "fold": 0,
+          "training_count": 76,
+          "validation_groups": 5,
+          "selected": {
+            "params": {
+              "C": 0.001,
+              "scaling": "standard",
+              "class_weight": null,
+              "texture_weight": 0.25
+            },
+            "metrics": {
+              "sample_count": 60,
+              "accuracy": 0.7666666666666667,
+              "precision": 0.6666666666666666,
+              "recall": 0.8333333333333334,
+              "f1": 0.7407407407407407,
+              "balanced_accuracy": 0.7777777777777778,
+              "confusion_matrix": [
+                [
+                  26,
+                  10
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          },
+          "sample_count": 36,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": 0.0,
+          "confusion_matrix": [
+            [
+              0,
+              24
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        },
+        {
+          "fold": 1,
+          "training_count": 78,
+          "validation_groups": 6,
+          "selected": {
+            "params": {
+              "C": 0.001,
+              "scaling": "unit_norm",
+              "class_weight": null,
+              "texture_weight": 0.25
+            },
+            "metrics": {
+              "sample_count": 68,
+              "accuracy": 0.7058823529411765,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "balanced_accuracy": 0.5,
+              "confusion_matrix": [
+                [
+                  48,
+                  0
+                ],
+                [
+                  20,
+                  0
+                ]
+              ]
+            }
+          },
+          "sample_count": 34,
+          "accuracy": 0.6470588235294118,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5,
+          "confusion_matrix": [
+            [
+              22,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "training_count": 76,
+          "validation_groups": 3,
+          "selected": {
+            "params": {
+              "C": 0.001,
+              "scaling": "unit_norm",
+              "class_weight": null,
+              "texture_weight": 0.5
+            },
+            "metrics": {
+              "sample_count": 64,
+              "accuracy": 0.71875,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "balanced_accuracy": 0.5,
+              "confusion_matrix": [
+                [
+                  46,
+                  0
+                ],
+                [
+                  18,
+                  0
+                ]
+              ]
+            }
+          },
+          "sample_count": 36,
+          "accuracy": 0.6666666666666666,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5,
+          "confusion_matrix": [
+            [
+              24,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        }
+      ],
+      "task2_fold_accuracy_sample_std": 0.37936658459951506,
+      "paired_changes": {
+        "fixed": 0,
+        "regressed": 0,
+        "by_group": {
+          "A-D-08DIP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-16SOIC": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-SM14to18": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-D24to33": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-D-64QFP-D34to35": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-J-28SOP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "A-O-08DIP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-E-16SOIC": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-O-08DIP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-08DIP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-28SOP": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-12-40-41": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-13-42": {
+            "fixed": 0,
+            "regressed": 0
+          },
+          "C-T-64QFP-43": {
+            "fixed": 0,
+            "regressed": 0
+          }
+        }
+      }
+    }
+  }
+}

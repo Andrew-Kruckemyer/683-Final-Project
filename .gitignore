@@ -64,3 +64,4 @@ Thumbs.db
 !/artifacts/cohort_validation_predictions.csv
 !/artifacts/primary_confusion_matrix.png
 !/artifacts/cohort_confusion_matrix.png
+!/task2/artifacts/classifier.joblib

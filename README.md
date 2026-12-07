@@ -2,9 +2,13 @@
 
 This is a fresh implementation using **only `Larger IC dataset`**. It uses a frozen pretrained ResNet50 encoder and a small regularized classifier. No API service or paid inference is used. The `IC Images` dataset is not used. Both source image folders remain untouched.
 
-## Repository contents and quick start
+## Repository contents
 
 The repository includes the **112-image larger dataset**, source code, dependency files, the fitted small classifier, frozen configuration/split assignments, and recorded metrics/figures. The optional smaller dataset is not used by this implementation and remains local. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
+
+## Task 1 — Baseline
+
+### Quick start
 
 Groupmates can clone the repository and run prediction without retraining the classifier:
 
@@ -20,7 +24,7 @@ The first prediction automatically downloads the public ResNet50 weights (~98 MB
 
 To reproduce training/evaluation, reuse the included frozen assignments and run `detect.py extract` followed by `detect.py train`. **Do not run `prepare` after cloning:** the protocol is already included. Intermediate features and fold models are regenerated locally. `verify.py` checks the full original development run, including smoke fixtures; those additional local fixtures are not included in the repository, so verification is not a fresh-clone setup command.
 
-## Actual results
+### Task 1 results
 
 | Evaluation | Held-out n | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
@@ -33,7 +37,7 @@ Always predicting authentic gives 70/106 = 66.04% accuracy and zero counterfeit 
 
 ![Primary confusion matrix](artifacts/primary_confusion_matrix.png)
 
-## Run
+### Run
 
 Python 3.12 was used. On the original development machine, dependencies and model files were installed locally. For a fresh clone:
 
@@ -66,7 +70,7 @@ The batch command writes exactly `image_id,predicted_label` (0 authentic, 1 coun
 
 **The locally generated root `predictions.csv` contains all 112 images classified by the final model refitted on all development data. These are in-sample predictions, not validation accuracy.** True held-out decisions and metrics are in `artifacts/primary_validation_predictions.csv` and `artifacts/cohort_validation_predictions.csv`; those each contain 106 rows. The six excluded-from-evaluation images have no claimed independent score. The final refit has no separate test score.
 
-## Audit and independence
+### Audit and independence
 
 112 PNG images: **70 authentic, 42 counterfeit**. Directory labels define the ground truth and agree with A/C prefixes; no appearance-based relabeling was performed. 111 images are 2560 × 1920; one (`A-D-64QFP-35B-D.png`) is 2465 × 1920. There are 56 inferred filename chip IDs, each with front/back views. This is not proof of 56 independent physical chips. Several numbered photos have matching markings/geometry and look transformed. Camera sessions and suppliers are undocumented.
 
@@ -95,7 +99,7 @@ This yields **35 primary groups**. These are conservative identity hypotheses, n
 
 **48QFP has only one conservative cohort and only counterfeit examples.** It cannot provide a genuinely new same-family group for validation. Those six images are retained for training in every fold and in the final refit, but never counted as validation successes. Both evaluations cover the same other **106 images: 70 authentic, 36 counterfeit**. No images were excluded because a classifier found them difficult. The lack of an independent 48QFP group prevents estimating that family's performance.
 
-## Evaluation frozen before training
+### Evaluation frozen before training
 
 `artifacts/assignments.csv` records every image hash, label, physical-ID hypothesis, primary group, cohort, and both fold assignments. `fold=-1` denotes training-only 48QFP. The protocol/configuration hashes and UTC freeze timestamp are recorded in `artifacts/protocol.json`. The seeded procedure (683) searches label-count-balanced group partitions. It never uses feature vectors or classifier performance to choose splits. All validation families are represented in the respective training portion; groups, suspected transformations and chip views never cross a boundary. This evaluates new grouped captures within represented families rather than demanding transfer to an entirely absent package family.
 
@@ -114,7 +118,7 @@ The initial experiment used logistic heads only and is preserved in `artifacts/l
 
 Fold means and sample standard deviations are included in `metrics.json`. They are descriptive variability, not confidence intervals; related photos and uncertain chip identity violate independent-image assumptions. The final classifier is selected using inner grouped CV on all development data and refitted on all 112 images. Its selection score is not an additional independent accuracy measurement.
 
-## Method
+### Method
 
 The [public Torchvision ResNet50 ImageNet1K V2](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html) is used as a **fixed feature extractor**. It converts image appearance into numerical features. A small logistic/linear-SVM/RBF-SVM classifier learns how those features associate with supplied authenticity labels. No large vision network is trained or fine-tuned on the small dataset.
 
@@ -126,7 +130,7 @@ The [public Torchvision ResNet50 ImageNet1K V2](https://docs.pytorch.org/vision/
 
 The primary result has better counterfeit recall than an always-authentic rule, but false positives remain high (19/70), and fourteen counterfeits are missed. Cohort performance collapses, consistent with dependence on collection-specific cues; that is evidence of a generalization limit, not proof of which visual feature causes it. Better representative, independently authenticated specimens and shared acquisition conditions would be needed for a stronger deployment claim.
 
-## Verification and files
+### Verification and files
 
 The actual batch command was run on all 112 development images. A separate four-image smoke folder includes repeated identical content under misleading names, duplicate basenames in nested folders, PNG/JPEG mixed-case extensions and a text file. The CSV must contain exactly one row per supported image. These are engineering checks, not new accuracy tests.
 
@@ -148,4 +152,14 @@ Verification checks unchanged image hashes; group/chip/cohort isolation; represe
 - Root `predictions.csv`: all 112 final-refit outputs, explicitly in-sample.
 - `artifacts/verification.json`, `smoke/`: machine-readable verification and batch checks.
 
-All work completed locally. This establishes a reproducible baseline, not high-confidence counterfeit authentication. No Task 2 enhancement study, Task 3 robustness sweep, or Task 4 security analysis is claimed.
+The Task 1 baseline and verification runs were completed locally.
+
+## Task 2 — Detection performance improvement
+
+We tested high-resolution texture features, background masking, and the combination on the same 106 validation images and saved folds used in Task 1.
+
+Adding texture features raised primary accuracy from **68.87% to 69.81%** by catching one additional counterfeit. Masking alone scored **59.43%** and masking with texture scored **65.09%**. Every variant scored **43.40%** on the stricter split and missed all 36 counterfeit images. We kept ResNet50 with texture as the Task 2 model.
+
+![Accuracy and counterfeit recall for the Task 1 baseline and all three Task 2 variants](task2/task2_performance_comparison.png)
+
+See the full metrics, interpretation, and run commands in the [Task 2 README](task2/README.md).

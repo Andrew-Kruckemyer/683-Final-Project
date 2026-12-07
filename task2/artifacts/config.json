@@ -1,0 +1,29 @@
+{
+  "task1_assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
+  "task1_inner_assignments_sha256": "ce3a5dc32d8c7b980717ef9ab2bbfa4886c9480360ce8a963d06beea9469162c",
+  "task1_protocol_sha256": "082d79989379f116fc570506c7743a6f770b8300551bd8f332b7401eaf779f13",
+  "task2_source_sha256": "f30236ef71a64ea06e3071acf67c1ed9f5d118920a230e234ecc79739569a419",
+  "patch_centers": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "maximum_patch_side": 256,
+  "lbp_radii": [
+    1,
+    3,
+    7
+  ],
+  "gradient_sigmas": [
+    1.0,
+    3.0
+  ],
+  "orientation_bins": 9,
+  "texture_dimensions": 48,
+  "texture_weights": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "selection": "Saved Task 1 inner folds; pooled accuracy, balanced accuracy, F1"
+}
