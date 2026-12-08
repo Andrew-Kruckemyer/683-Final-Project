@@ -163,3 +163,22 @@ Adding texture features raised primary accuracy from **68.87% to 69.81%** by cat
 ![Accuracy and counterfeit recall for the Task 1 baseline and all three Task 2 variants](task2/task2_performance_comparison.png)
 
 See the full metrics, interpretation, and run commands in the [Task 2 README](task2/README.md).
+
+## Task 3 — Robustness and Sensitivity Analysis
+
+We evaluated the Task 2 detector on the same held-out images under the original brightness and two stronger synthetic changes: dimmed to **0.10×** and brightened to **2.00×**. Each condition reuses the same fold-specific model trained on original-condition training images.
+
+| Evaluation split | Condition | Accuracy | Counterfeit recall |
+|---|---|---:|---:|
+| Primary grouped | Original (1.00×) | 69.81% | 63.89% |
+| Primary grouped | Dim (0.10×) | 42.45% | 66.67% |
+| Primary grouped | Bright (2.00×) | 53.77% | 52.78% |
+| Stricter cohort | Original (1.00×) | 43.40% | 0.00% |
+| Stricter cohort | Dim (0.10×) | 51.89% | 25.00% |
+| Stricter cohort | Bright (2.00×) | 47.17% | 8.33% |
+
+![Task 3 accuracy and counterfeit recall by brightness condition](task3/artifacts/task3_brightness_performance.png)
+
+On the primary split, extreme dimming had the largest accuracy impact, reducing it by 27.36 percentage points and sharply increasing false counterfeit alarms. Brightening reduced counterfeit recall by 11.11 points. The stricter cohort model remains unreliable: although altered conditions raised recall above its original 0%, they still missed most counterfeits. These synthetic, extreme brightness changes show sensitivity to brightness, not performance under every real-world imaging condition.
+
+See the [Task 3 README](task3/README.md) for the evaluation method, detailed analysis, and run command.
