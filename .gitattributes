@@ -6,3 +6,6 @@
 # Preserve hash-checked split CSV bytes on every platform
 *.csv -text
 *.joblib binary
+
+artifacts/config.json text eol=lf
+
