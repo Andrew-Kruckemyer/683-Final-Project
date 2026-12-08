@@ -1,0 +1,23 @@
+image_id,true_label,p_counterfeit,error,family,source,photo_setup,fold
+Authentic/A-D-16SOIC-06B-D.PNG,0,0.794,false positive,16SOIC,D,D,1
+Authentic/A-D-16SOIC-06F-D.PNG,0,0.85,false positive,16SOIC,D,D,1
+Authentic/A-D-16SOIC-07B-D.PNG,0,0.741,false positive,16SOIC,D,D,1
+Authentic/A-D-16SOIC-07F-D.PNG,0,0.735,false positive,16SOIC,D,D,1
+Authentic/A-D-64QFP-32F-D.png,0,0.58,false positive,64QFP,D,D,0
+Authentic/A-J-28SOP-01B-SM.png,0,0.778,false positive,28SOP,J,SM,2
+Authentic/A-J-28SOP-01F-SM.png,0,0.848,false positive,28SOP,J,SM,2
+Authentic/A-J-28SOP-02B-SM.png,0,0.784,false positive,28SOP,J,SM,2
+Authentic/A-J-28SOP-02F-SM.png,0,0.794,false positive,28SOP,J,SM,2
+Authentic/A-J-28SOP-03B-SM.png,0,0.781,false positive,28SOP,J,SM,2
+Authentic/A-J-28SOP-03F-SM.png,0,0.91,false positive,28SOP,J,SM,2
+Authentic/A-O-08DIP-21B-D.png,0,0.914,false positive,08DIP,O,D,1
+Authentic/A-O-08DIP-21F-D.png,0,0.918,false positive,08DIP,O,D,1
+Authentic/A-O-08DIP-22B-D.png,0,0.975,false positive,08DIP,O,D,1
+Authentic/A-O-08DIP-22F-D.png,0,0.916,false positive,08DIP,O,D,1
+Authentic/A-O-08DIP-23B-D.png,0,0.979,false positive,08DIP,O,D,1
+Authentic/A-O-08DIP-23F-D.png,0,0.952,false positive,08DIP,O,D,1
+Counterfeit/C-O-08DIP-46F-D.png,1,0.057,false negative,08DIP,O,D,0
+Counterfeit/C-T-08DIP-11B-SM.png,1,0.041,false negative,08DIP,T,SM,2
+Counterfeit/C-T-08DIP-11F-SM.png,1,0.028,false negative,08DIP,T,SM,2
+Counterfeit/C-T-64QFP-43B-D.png,1,0.408,false negative,64QFP,T,D,1
+Counterfeit/C-T-64QFP-43F-D.png,1,0.425,false negative,64QFP,T,D,1

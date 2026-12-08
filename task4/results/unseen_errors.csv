@@ -1,0 +1,4 @@
+image,true_label,p_counterfeit,error
+A-D-64QFP-08F-SM.png,0,0.507,false positive
+C-T-64QFP-11F-SM.png,1,0.38,false negative
+C-T-64QFP-13F-SM.png,1,0.313,false negative

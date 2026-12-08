@@ -1,0 +1,371 @@
+[
+  {
+    "variant": "ResNet50 global (Task 1 features)",
+    "blocks": "resnet",
+    "final_C": 0.1,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.7452830188679245,
+      "balanced_accuracy": 0.7734126984126984,
+      "precision": 0.5849056603773585,
+      "recall": 0.8611111111111112,
+      "f1": 0.6966292134831461,
+      "confusion": [
+        [
+          48,
+          22
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.7272727272727273,
+      "balanced_accuracy": 0.7333333333333334,
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "f1": 0.7272727272727273,
+      "confusion": [
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ResNet50 + texture (Task 2 features)",
+    "blocks": "resnet+texture",
+    "final_C": 0.01,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.7452830188679245,
+      "balanced_accuracy": 0.7734126984126984,
+      "precision": 0.5849056603773585,
+      "recall": 0.8611111111111112,
+      "f1": 0.6966292134831461,
+      "confusion": [
+        [
+          48,
+          22
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.7272727272727273,
+      "balanced_accuracy": 0.7333333333333334,
+      "precision": 0.6666666666666666,
+      "recall": 0.8,
+      "f1": 0.7272727272727273,
+      "confusion": [
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ResNet50 3x3 tiles",
+    "blocks": "resnet_tiles",
+    "final_C": 0.1,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.8207547169811321,
+      "balanced_accuracy": 0.844047619047619,
+      "precision": 0.673469387755102,
+      "recall": 0.9166666666666666,
+      "f1": 0.7764705882352941,
+      "confusion": [
+        [
+          54,
+          16
+        ],
+        [
+          3,
+          33
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.6363636363636364,
+      "balanced_accuracy": 0.6,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333333333333333,
+      "confusion": [
+        [
+          6,
+          0
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ResNet50 global + tiles",
+    "blocks": "resnet+resnet_tiles",
+    "final_C": 0.01,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.7924528301886793,
+      "balanced_accuracy": 0.8091269841269841,
+      "precision": 0.6458333333333334,
+      "recall": 0.8611111111111112,
+      "f1": 0.7380952380952381,
+      "confusion": [
+        [
+          53,
+          17
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.7272727272727273,
+      "balanced_accuracy": 0.7166666666666667,
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1": 0.6666666666666666,
+      "confusion": [
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ConvNeXt global",
+    "blocks": "convnext",
+    "final_C": 1.0,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.6698113207547169,
+      "balanced_accuracy": 0.7297619047619047,
+      "precision": 0.5076923076923077,
+      "recall": 0.9166666666666666,
+      "f1": 0.6534653465346535,
+      "confusion": [
+        [
+          38,
+          32
+        ],
+        [
+          3,
+          33
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.5454545454545454,
+      "balanced_accuracy": 0.5833333333333334,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion": [
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ConvNeXt 3x3 tiles",
+    "blocks": "convnext_tiles",
+    "final_C": 1.0,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.8018867924528302,
+      "balanced_accuracy": 0.8162698412698413,
+      "precision": 0.6595744680851063,
+      "recall": 0.8611111111111112,
+      "f1": 0.7469879518072289,
+      "confusion": [
+        [
+          54,
+          16
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.6363636363636364,
+      "balanced_accuracy": 0.6666666666666666,
+      "precision": 0.5555555555555556,
+      "recall": 1.0,
+      "f1": 0.7142857142857143,
+      "confusion": [
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ConvNeXt global + tiles",
+    "blocks": "convnext+convnext_tiles",
+    "final_C": 0.1,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.5943396226415094,
+      "balanced_accuracy": 0.6726190476190476,
+      "precision": 0.4520547945205479,
+      "recall": 0.9166666666666666,
+      "f1": 0.6055045871559633,
+      "confusion": [
+        [
+          30,
+          40
+        ],
+        [
+          3,
+          33
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.5454545454545454,
+      "balanced_accuracy": 0.5833333333333334,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion": [
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ResNet50 global + tiles + texture",
+    "blocks": "resnet+resnet_tiles+texture",
+    "final_C": 0.01,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.7924528301886793,
+      "balanced_accuracy": 0.8091269841269841,
+      "precision": 0.6458333333333334,
+      "recall": 0.8611111111111112,
+      "f1": 0.7380952380952381,
+      "confusion": [
+        [
+          53,
+          17
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.7272727272727273,
+      "balanced_accuracy": 0.7166666666666667,
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1": 0.6666666666666666,
+      "confusion": [
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "variant": "ResNet50 + ConvNeXt (all four)",
+    "blocks": "resnet+resnet_tiles+convnext+convnext_tiles",
+    "final_C": 0.001,
+    "cv": {
+      "n": 106,
+      "accuracy": 0.6792452830188679,
+      "balanced_accuracy": 0.7234126984126985,
+      "precision": 0.5166666666666667,
+      "recall": 0.8611111111111112,
+      "f1": 0.6458333333333334,
+      "confusion": [
+        [
+          41,
+          29
+        ],
+        [
+          5,
+          31
+        ]
+      ]
+    },
+    "unseen": {
+      "n": 11,
+      "accuracy": 0.6363636363636364,
+      "balanced_accuracy": 0.6666666666666666,
+      "precision": 0.5555555555555556,
+      "recall": 1.0,
+      "f1": 0.7142857142857143,
+      "confusion": [
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ]
+    }
+  }
+]
