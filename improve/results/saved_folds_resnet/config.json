@@ -1,0 +1,6 @@
+{
+  "assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
+  "inner_assignments_sha256": "ce3a5dc32d8c7b980717ef9ab2bbfa4886c9480360ce8a963d06beea9469162c",
+  "selection": "Balanced accuracy on saved Task 1 primary inner folds",
+  "demo": "Separate full-development refit using grouped tuning"
+}

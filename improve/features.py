@@ -83,6 +83,10 @@ class ConvNeXt:
 
 def extract_one(path, net, tiled):
     chip = baseline.crop(baseline.rgb(path))[0]
+    return extract_crop(chip, net, tiled)
+
+
+def extract_crop(chip, net, tiled):
     if not tiled:
         return net([square_448(chip)])[0]
     return net([square_448(t) for t in tiles(chip)]).mean(0)

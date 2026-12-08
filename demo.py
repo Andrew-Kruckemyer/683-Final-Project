@@ -113,7 +113,12 @@ def gradcam(path, encoder, dev, pipe, model_name, out_path):
     axes[0].set_title("Input (auto-cropped)")
     axes[1].imshow(view)
     axes[1].imshow(np.asarray(heat), cmap="jet", alpha=0.45)
-    axes[1].set_title("Regions pushing toward COUNTERFEIT")
+    title = (
+        "Whole-chip branch: counterfeit evidence"
+        if model_name == "improved"
+        else "Regions pushing toward COUNTERFEIT"
+    )
+    axes[1].set_title(title)
     for ax in axes:
         ax.axis("off")
     fig.suptitle(path.name)

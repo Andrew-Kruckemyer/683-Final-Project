@@ -1,0 +1,56 @@
+variant,image,truth,pred
+ResNet50 global (Task 1 features),A-D-16SOIC-01F-SM.png,0,0
+ResNet50 global (Task 1 features),A-D-16SOIC-02F-SM.png,0,0
+ResNet50 global (Task 1 features),A-D-64QFP-07F-SM.png,0,1
+ResNet50 global (Task 1 features),A-D-64QFP-08F-SM.png,0,1
+ResNet50 global (Task 1 features),A-D-64QFP-09F-SM.png,0,0
+ResNet50 global (Task 1 features),A-D-64QFP-10F-SM.png,0,0
+ResNet50 global (Task 1 features),C-T-64QFP-11F-SM.png,1,1
+ResNet50 global (Task 1 features),C-T-64QFP-12F-SM.png,1,1
+ResNet50 global (Task 1 features),C-T-64QFP-13F-SM.png,1,0
+ResNet50 global (Task 1 features),C-T-64QFP-14F-SM.png,1,1
+ResNet50 global (Task 1 features),C-T-64QFP-15F-SM.png,1,1
+ResNet50 + texture (Task 2 features),A-D-16SOIC-01F-SM.png,0,0
+ResNet50 + texture (Task 2 features),A-D-16SOIC-02F-SM.png,0,0
+ResNet50 + texture (Task 2 features),A-D-64QFP-07F-SM.png,0,1
+ResNet50 + texture (Task 2 features),A-D-64QFP-08F-SM.png,0,1
+ResNet50 + texture (Task 2 features),A-D-64QFP-09F-SM.png,0,0
+ResNet50 + texture (Task 2 features),A-D-64QFP-10F-SM.png,0,0
+ResNet50 + texture (Task 2 features),C-T-64QFP-11F-SM.png,1,1
+ResNet50 + texture (Task 2 features),C-T-64QFP-12F-SM.png,1,1
+ResNet50 + texture (Task 2 features),C-T-64QFP-13F-SM.png,1,0
+ResNet50 + texture (Task 2 features),C-T-64QFP-14F-SM.png,1,1
+ResNet50 + texture (Task 2 features),C-T-64QFP-15F-SM.png,1,1
+ResNet50 3x3 tiles,A-D-16SOIC-01F-SM.png,0,0
+ResNet50 3x3 tiles,A-D-16SOIC-02F-SM.png,0,0
+ResNet50 3x3 tiles,A-D-64QFP-07F-SM.png,0,0
+ResNet50 3x3 tiles,A-D-64QFP-08F-SM.png,0,0
+ResNet50 3x3 tiles,A-D-64QFP-09F-SM.png,0,0
+ResNet50 3x3 tiles,A-D-64QFP-10F-SM.png,0,0
+ResNet50 3x3 tiles,C-T-64QFP-11F-SM.png,1,0
+ResNet50 3x3 tiles,C-T-64QFP-12F-SM.png,1,1
+ResNet50 3x3 tiles,C-T-64QFP-13F-SM.png,1,0
+ResNet50 3x3 tiles,C-T-64QFP-14F-SM.png,1,0
+ResNet50 3x3 tiles,C-T-64QFP-15F-SM.png,1,0
+ResNet50 global + tiles,A-D-16SOIC-01F-SM.png,0,0
+ResNet50 global + tiles,A-D-16SOIC-02F-SM.png,0,0
+ResNet50 global + tiles,A-D-64QFP-07F-SM.png,0,0
+ResNet50 global + tiles,A-D-64QFP-08F-SM.png,0,0
+ResNet50 global + tiles,A-D-64QFP-09F-SM.png,0,0
+ResNet50 global + tiles,A-D-64QFP-10F-SM.png,0,0
+ResNet50 global + tiles,C-T-64QFP-11F-SM.png,1,0
+ResNet50 global + tiles,C-T-64QFP-12F-SM.png,1,0
+ResNet50 global + tiles,C-T-64QFP-13F-SM.png,1,0
+ResNet50 global + tiles,C-T-64QFP-14F-SM.png,1,1
+ResNet50 global + tiles,C-T-64QFP-15F-SM.png,1,1
+ResNet50 global + tiles + texture,A-D-16SOIC-01F-SM.png,0,0
+ResNet50 global + tiles + texture,A-D-16SOIC-02F-SM.png,0,0
+ResNet50 global + tiles + texture,A-D-64QFP-07F-SM.png,0,0
+ResNet50 global + tiles + texture,A-D-64QFP-08F-SM.png,0,0
+ResNet50 global + tiles + texture,A-D-64QFP-09F-SM.png,0,0
+ResNet50 global + tiles + texture,A-D-64QFP-10F-SM.png,0,0
+ResNet50 global + tiles + texture,C-T-64QFP-11F-SM.png,1,0
+ResNet50 global + tiles + texture,C-T-64QFP-12F-SM.png,1,0
+ResNet50 global + tiles + texture,C-T-64QFP-13F-SM.png,1,0
+ResNet50 global + tiles + texture,C-T-64QFP-14F-SM.png,1,1
+ResNet50 global + tiles + texture,C-T-64QFP-15F-SM.png,1,1

@@ -28,14 +28,6 @@ CV_CASES = ["Authentic/A-O-08DIP-22F-D.png", "Authentic/A-D-16SOIC-06F-D.PNG", "
 UNSEEN_CASES = ["A-D-64QFP-08F-SM.png", "C-T-64QFP-11F-SM.png", "C-T-64QFP-13F-SM.png"]
 
 
-def fold_models(X, y, g, fold):
-    models = {}
-    for f in (0, 1, 2):
-        tr = fold != f
-        models[f] = E.model(E.pick_C(X[tr], y[tr], g[tr])).fit(X[tr], y[tr])
-    return models
-
-
 def nearest(pipe, X_train, x, names, labels):
     z = pipe.steps[0][1].transform(np.vstack([X_train, x[None]]))
     z /= np.linalg.norm(z, axis=1, keepdims=True)
@@ -44,7 +36,7 @@ def nearest(pipe, X_train, x, names, labels):
     return names[i], labels[i], float(sims[i])
 
 
-def shortcut_check(paths, y, g, fold):
+def shortcut_check(paths, y, splits):
     def stats(p):
         im = B.rgb(p)
         a = np.asarray(im.resize((256, 192)), float) / 255
@@ -53,19 +45,18 @@ def shortcut_check(paths, y, g, fold):
         return [*a.mean((0, 1)), *a.std((0, 1)), frac]
 
     X = np.array([stats(p) for p in paths])
+    models, _ = E.fit_primary_models(X, y, splits)
     pred = np.full(len(y), -1)
-    for f in (0, 1, 2):
-        tr, va = fold != f, fold == f
-        pred[va] = E.model(E.pick_C(X[tr], y[tr], g[tr])).fit(X[tr], y[tr]).predict(X[va])
-    s = fold >= 0
-    return E.metrics(y[s], pred[s])
+    for fold, (_, validation, _) in splits.items():
+        pred[validation] = models[fold].predict(X[validation])
+    scored = pred >= 0
+    return E.metrics(y[scored], pred[scored])
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rows, paths, unseen = E.data()
     y = np.array([int(r["label"]) for r in rows])
-    g = np.array([r["group"] for r in rows])
     fold = np.array([int(r["fold"]) for r in rows])
     ids = [r["image_id"] for r in rows]
     X = E.features(E.FINAL_BLOCKS, paths, "larger")
@@ -73,7 +64,14 @@ def main():
     yu = np.array([int("Counterfeit" in p.parts) for p in unseen])
 
     # Held-out errors on the team's folds
-    models = fold_models(X, y, g, fold)
+    splits = E.primary_fold_splits(rows)
+    models, selected_C = E.fit_primary_models(X, y, splits)
+    B.save(OUT / "config.json", {
+        "assignments_sha256": B.sha(B.OUT / "assignments.csv"),
+        "inner_assignments_sha256": B.sha(B.OUT / "inner_assignments.csv"),
+        "selection": "Balanced accuracy on saved Task 1 primary inner folds",
+        "selected_C_by_outer_fold": selected_C,
+    })
     errs = []
     for i, r in enumerate(rows):
         f = fold[i]
@@ -116,7 +114,7 @@ def main():
     for name in UNSEEN_CASES:
         k = [p.name for p in unseen].index(name)
         nn = nearest(final, X, Xu[k], ids, y)
-        cases.append((unseen[k], yu[k], float(pu[k]), final, nn, "unseen"))
+        cases.append((unseen[k], yu[k], float(pu[k]), final, nn, "demo holdout"))
 
     import matplotlib
 
@@ -136,7 +134,7 @@ def main():
         row[2].imshow(nn_im)
         kind = "FALSE POSITIVE" if t == 0 else "FALSE NEGATIVE"
         row[0].set_title(f"{p.name} ({where})\ntrue {lab[t]}, P(counterfeit)={prob:.2f}: {kind}", fontsize=9)
-        row[1].set_title("Grad-CAM: regions pushing toward counterfeit", fontsize=9)
+        row[1].set_title("Grad-CAM: whole-chip branch", fontsize=9)
         row[2].set_title(f"Most similar training image:\n{Path(nn_id).name} ({lab[nn_y]})", fontsize=9)
         for ax in row:
             ax.axis("off")
@@ -144,7 +142,7 @@ def main():
     fig.savefig(OUT / "failure_panel.png", dpi=90)
     plt.close(fig)
 
-    sc = shortcut_check(paths, y, g, fold)
+    sc = shortcut_check(paths, y, splits)
     (OUT / "shortcut_check.json").write_text(json.dumps(sc, indent=2))
     print(f"{len(errs)} CV errors, {len(uerrs)} unseen errors")
     print(f"colour/brightness/framing only: acc {sc['accuracy']:.1%}, bal {sc['balanced_accuracy']:.1%}, cm {sc['confusion']}")

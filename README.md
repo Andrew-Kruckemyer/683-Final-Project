@@ -7,14 +7,12 @@ A frozen pretrained ResNet50 turns each chip photo into features, and a small lo
 | Task | Where | Headline |
 |---|---|---|
 | 1. Baseline | this README, `detect.py` | ResNet50 global features: 68.87% on 106 grouped held-out images (team protocol) |
-| 2. Improvement | `task2/`, [`improve/`](improve/README.md) | Final model = ResNet50 whole chip + 3x3 zoomed tiles: 79.2% CV (vs. 74.5% for Task 1 features in the same harness), 8/11 on unseen images |
-| 3. Robustness | [`task3/`](task3/README.md) | Brightness 0.10x / 2.00x drops the final model from 79.2% to 53.8% / 63.2% |
-| 4. Failure analysis | [`task4/`](task4/README.md) | Model keys on package shape and photo conditions, not marking text; attacker view + mitigations |
+| 2. Improvement | [Task 2 below](#task-2--detection-performance-improvement) | Texture improved the baseline to 69.81%. In the tiled experiment, adding tiles raised accuracy from 70.75% to 79.25% using the saved inner folds. |
+| 3. Robustness | [`task3/`](task3/README.md) | Tiled model accuracy drops from 79.25% to 54.72% when dimmed and 63.21% when brightened. |
+| 4. Failure analysis | [`task4/`](task4/README.md) | 22 held-out errors, photo-condition shortcut check, and whole-chip Grad-CAM |
 | Demo | `demo.py`, [`DEMO.md`](DEMO.md) | Classifies a folder, prints accuracy, writes the CSV, saves Grad-CAM heatmaps |
 
-**Data.** Training and all cross-validation use the 112-image `Larger IC dataset`. `unseen_test/` holds the 11 images from the instructor's original dataset that do not appear in the larger set (decoded-pixel hash check); they are never used for training or tuning. The rest of the original dataset duplicates larger-set images and is not in the repo.
-
-**Two sets of numbers.** Tasks 1-2 in this README choose the classifier's regularization by pooled inner accuracy (Task 1: 68.87%). `improve/` reuses the same outer folds but picks it by balanced accuracy, which gives the Task 1 features 74.5%. Compare models within one table, not across them.
+**Data.** The main training and cross-validation runs use the 112-image `Larger IC dataset`. The 11 photos in `unseen_test/` come from the instructor's original dataset and have distinct decoded pixels from the training photos. The team used these photos to compare variants and demonstrate the shipped model. The other 19 photos in the original dataset match larger-set images by decoded-pixel hash.
 
 ### Run the final model
 
@@ -32,7 +30,7 @@ The first run downloads the public ResNet50 weights (~98 MB) into `artifacts/`; 
 
 ## Repository contents
 
-The repository includes the **112-image larger dataset**, the 11 unseen test images, source code, dependency files, the fitted classifiers, frozen configuration/split assignments, and recorded metrics/figures. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
+The repository includes the **112-image larger dataset**, the 11 demo images, source code, dependency files, the fitted classifiers, frozen configuration/split assignments, and recorded metrics/figures. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
 
 ## Task 1 — Baseline
 
@@ -184,45 +182,47 @@ The Task 1 baseline and verification runs were completed locally.
 
 ## Task 2 — Detection performance improvement
 
+### Texture and background masking
+
 We tested high-resolution texture features, background masking, and the combination on the same 106 validation images and saved folds used in Task 1.
 
-Adding texture features raised primary accuracy from **68.87% to 69.81%** by catching one additional counterfeit. Masking alone scored **59.43%** and masking with texture scored **65.09%**. Every variant scored **43.40%** on the stricter split and missed all 36 counterfeit images. We kept ResNet50 with texture as the Task 2 model. The later tiled-feature model in [`improve/`](improve/README.md) replaces it as the final project model.
+Adding texture features raised primary accuracy from **68.87% to 69.81%** by catching one additional counterfeit. Masking alone scored **59.43%** and masking with texture scored **65.09%**. Every variant scored **43.40%** on the stricter split and missed all 36 counterfeit images.
 
-![Accuracy and counterfeit recall for the Task 1 baseline and all three Task 2 variants](task2/task2_performance_comparison.png)
+![Accuracy and counterfeit recall for the Task 1 baseline and the texture and masking variants](task2/task2_performance_comparison.png)
 
-See the full metrics, interpretation, and run commands in the [Task 2 README](task2/README.md).
+See the full metrics, interpretation, and run commands in the [texture and masking README](task2/README.md).
+
+### Whole-chip and tiled features
+
+The extension used nine overlapping tiles to give the encoder a closer view of the chip. It tested ResNet50 and ConvNeXt features from the whole chip, tiles, and combinations of both. The two rows below compare ResNet50 with the same logistic regression classifier and the same 106 primary validation images.
+
+| Inner folds used to tune regularization | Whole-chip features | Whole-chip + tiled features |
+|---|---:|---:|
+| Saved Task 1 inner folds | 70.75% (75/106) | **79.25% (84/106)** |
+| Earlier rerun with three generated inner folds | 70.75% (75/106) | 67.92% (72/106) |
+
+The extension now defaults to the saved inner folds. Run `python -m improve.evaluate evaluate --resnet-only` to reproduce the ResNet50 comparison, including **79.25%** for the whole-chip + tiles model. Without `--resnet-only`, the same evaluation also runs the ConvNeXt variants. [Detailed extension results](improve/README.md)
+
+### Live demo
+
+The default model in `demo.py` combines whole-chip and tiled ResNet50 features. On the 11 demo images, both the shipped tiled model and the texture model scored **8/11**. The tiled model caught **3 of 5** counterfeits and the texture model caught **4 of 5**. Use `--model task2` to run the texture model. Both are available through the quick-start commands above. [Live demo runbook](DEMO.md)
 
 ## Task 3 — Robustness and Sensitivity Analysis
 
-We evaluated the Task 2 detector on the same held-out images under the original brightness and two stronger synthetic changes: dimmed to **0.10×** and brightened to **2.00×**. Each condition reuses the same fold-specific model trained on original-condition training images.
+The brightness experiment starts from the Task 2 **whole-chip + tiled ResNet50** result of **79.25% (84/106)**. It reuses the saved inner folds to select each fold model and applies brightness changes only to its held-out images.
 
-| Evaluation split | Condition | Accuracy | Counterfeit recall |
-|---|---|---:|---:|
-| Primary grouped | Original (1.00×) | 69.81% | 63.89% |
-| Primary grouped | Dim (0.10×) | 42.45% | 66.67% |
-| Primary grouped | Bright (2.00×) | 53.77% | 52.78% |
-| Stricter cohort | Original (1.00×) | 43.40% | 0.00% |
-| Stricter cohort | Dim (0.10×) | 51.89% | 25.00% |
-| Stricter cohort | Bright (2.00×) | 47.17% | 8.33% |
+| Brightness | Accuracy | Counterfeit recall |
+|---|---:|---:|
+| Original (1.00×) | 79.25% | 86.11% |
+| Dim (0.10×) | 54.72% | 88.89% |
+| Bright (2.00×) | 63.21% | 69.44% |
 
-![Task 3 accuracy and counterfeit recall by brightness condition](task3/artifacts/task3_brightness_performance.png)
+![Accuracy and counterfeit recall at three brightness levels for the tiled ResNet50](task3/artifacts/improved/brightness_performance.png)
 
-On the primary split, extreme dimming had the largest accuracy impact, reducing it by 27.36 percentage points and sharply increasing false counterfeit alarms. Brightening reduced counterfeit recall by 11.11 points. The stricter cohort model remains unreliable: although altered conditions raised recall above its original 0%, they still missed most counterfeits. These synthetic, extreme brightness changes show sensitivity to brightness, not performance under every real-world imaging condition.
+Dimming produced the larger accuracy drop. False alarms rose from **17 to 44 out of 70 authentic images**. Brightening increased missed counterfeits from **5 to 11 out of 36**. These changes can affect both chip localization and the visible surface detail.
 
-See the [Task 3 README](task3/README.md) for the evaluation method, detailed analysis, and run command.
-
-## Task 2 extension and live demo
-
-- [`improve/README.md`](improve/README.md): 3x3 tiled features, a ConvNeXt comparison, and a true unseen test on 11 images from the instructor's original dataset that are not in the larger set (`unseen_test/`). Final model: ResNet50 global + tiles, 79.2% grouped-CV accuracy (vs. 74.5% for the Task 1 features in the same harness) and 8/11 on the unseen images.
-- `demo.py`: classifies an image or folder, prints prediction, P(counterfeit) and correctness, writes the CSV, and saves Grad-CAM heatmaps (`--cam`).
-- [`DEMO.md`](DEMO.md): the command-by-command runbook for the 13-minute demo.
-
-```bash
-python demo.py unseen_test --cam demo_out --output unseen_predictions.csv
-```
+Run the tiled-model experiment with `python -m task3.improved_brightness`. The detailed README also includes the earlier texture-model experiment. [Task 3 methods, metrics, and commands](task3/README.md)
 
 ## Task 4 — Failure analysis and security implications
 
-See [`task4/README.md`](task4/README.md): every held-out and unseen error of the final model, Grad-CAM panels comparing each failure with its most similar training image, a check showing how much colour/brightness/framing alone predicts, and the attacker's perspective with mitigations. Run with `python -m task4.failure_analysis`.
-
-Task 3 was also rerun on the final model: see the end of [`task3/README.md`](task3/README.md).
+The tiled model made **22 errors** on the same saved primary folds used for Tasks 2 and 3. The analysis includes false positives, false negatives, whole-chip Grad-CAM, and a check of how much basic photo statistics can predict. Run `python -m task4.failure_analysis`. [Failure analysis and figures](task4/README.md)
