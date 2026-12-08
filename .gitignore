@@ -65,3 +65,9 @@ Thumbs.db
 !/artifacts/primary_confusion_matrix.png
 !/artifacts/cohort_confusion_matrix.png
 !/task2/artifacts/classifier.joblib
+
+# Improvement experiments: keep the final model, results and unseen test images; drop feature caches
+!/improve/final_model.joblib
+/improve/cache/
+/demo_out/
+/artifacts/hub/

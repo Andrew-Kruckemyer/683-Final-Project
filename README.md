@@ -182,3 +182,13 @@ We evaluated the Task 2 detector on the same held-out images under the original 
 On the primary split, extreme dimming had the largest accuracy impact, reducing it by 27.36 percentage points and sharply increasing false counterfeit alarms. Brightening reduced counterfeit recall by 11.11 points. The stricter cohort model remains unreliable: although altered conditions raised recall above its original 0%, they still missed most counterfeits. These synthetic, extreme brightness changes show sensitivity to brightness, not performance under every real-world imaging condition.
 
 See the [Task 3 README](task3/README.md) for the evaluation method, detailed analysis, and run command.
+
+## Task 2 extension and live demo
+
+- [`improve/README.md`](improve/README.md): 3x3 tiled features, a ConvNeXt comparison, and a true unseen test on 11 images from the instructor's original dataset that are not in the larger set (`unseen_test/`). Final model: ResNet50 global + tiles, 79.2% grouped-CV accuracy (vs. 74.5% for the Task 1 features in the same harness) and 8/11 on the unseen images.
+- `demo.py`: classifies an image or folder, prints prediction, P(counterfeit) and correctness, writes the CSV, and saves Grad-CAM heatmaps (`--cam`).
+- [`DEMO.md`](DEMO.md): the command-by-command runbook for the 13-minute demo.
+
+```bash
+python demo.py unseen_test --cam demo_out --output unseen_predictions.csv
+```
