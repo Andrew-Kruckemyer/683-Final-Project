@@ -16,20 +16,22 @@ python demo.py unseen_test --cam demo_out   # first run downloads ResNet50 (~98 
 - Keep a Finder window open on `demo_out/` for the heatmaps.
 - Record a full run-through with QuickTime (File > New Screen Recording) as a backup.
 
-## The run (commands in order)
+## The run (13 min: ~4 slides, ~5 live, ~3.5 slides, ~0.5 questions)
 
-| Time | What to say | Command |
+Slides are kept outside the repo; speaker notes on each slide have the timing.
+
+| Time | Where | What |
 |---|---|---|
-| 0:00 | Problem: authentic vs counterfeit IC from one photo. Approach: frozen pretrained ResNet50 turns the chip into numbers, a small logistic regression decides. No deep training on ~100 images. | (slides) |
-| 2:00 | Repo tour: one script per task. | `ls` |
-| 2:30 | **One image, end to end.** Auto-crop, features, prediction, confidence, heatmap. | `python demo.py unseen_test/Counterfeit/C-T-64QFP-14F-SM.png --cam demo_out && open demo_out/C-T-64QFP-14F-SM_cam.png` |
-| 4:00 | **Previously unseen images.** 11 photos from the instructor's original dataset that are not in our training data, incl. STM32 parts the model never saw. | `python demo.py unseen_test --cam demo_out --output unseen_predictions.csv` |
-| 5:30 | Deliverable CSV format. | `cat unseen_predictions.csv` |
-| 6:00 | Baseline vs. improved on the same unseen images. | `python demo.py unseen_test --model task1` |
-| 7:00 | Task 2 results table / chart. | `open improve/results/comparison.png` |
-| 8:30 | Task 3 robustness graph. | `open task3/artifacts/task3_brightness_performance.png` |
-| 10:00 | Task 4: a false positive and two false negatives, with heatmaps. The model looks at corners and pins, not the marking text. | `open demo_out/A-D-64QFP-08F-SM_cam.png demo_out/C-T-64QFP-11F-SM_cam.png demo_out/C-T-64QFP-13F-SM_cam.png` |
-| 12:00 | Wrap up, limits, questions. | |
+| 0:00-4:00 | Slides 1-4 | Problem, data, approach (Task 1a), evaluation + final confusion matrix (Task 1c) |
+| 4:00 | Slide 5 "Live demo" | Switch to Terminal |
+| 4:00-5:30 | Terminal | One unseen chip end to end: `python demo.py unseen_test/Counterfeit/C-T-64QFP-14F-SM.png --cam demo_out && open demo_out/C-T-64QFP-14F-SM_cam.png` |
+| 5:30-7:00 | Terminal | All 11 unseen images vs. truth: `python demo.py unseen_test --cam demo_out --output unseen_predictions.csv` |
+| 7:00-7:45 | Terminal | Deliverable CSV: `cat unseen_predictions.csv` |
+| 7:45-9:00 | Terminal | Baseline vs. improved on the same images: `python demo.py unseen_test --model task1` (then point back to the improved run) |
+| 9:00-12:30 | Slides 6-9 | Task 2 chart, Task 3 brightness, Task 4 failures (open `demo_out/C-T-64QFP-11F-SM_cam.png` live if time allows), attacker view |
+| 12:30-13:00 | | Questions |
+
+Keep the demo to one model story: baseline features vs. the final model. The other variants (ConvNeXt, texture, mixes) live in one chart and the report, not in the terminal.
 
 ## If something breaks
 

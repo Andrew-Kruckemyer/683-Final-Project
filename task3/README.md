@@ -53,3 +53,15 @@ Results are written under `task3/artifacts/`:
 - `config.json` — factors, split hashes, and evaluation method.
 
 
+
+## Rerun on the final improved model
+
+`python -m task3.improved_brightness` repeats the same experiment (same primary folds, fold models trained on original images only) for the final ResNet50 global + 3x3 tiles model. Results are in `task3/artifacts/improved/metrics.json`.
+
+| Condition | Accuracy | Balanced acc. | Counterfeit recall | Confusion |
+|---|---:|---:|---:|---|
+| Dim (0.10x) | 53.8% | 62.3% | 88.9% | [[25,45],[4,32]] |
+| Original (1.00x) | 79.2% | 80.9% | 86.1% | [[53,17],[5,31]] |
+| Bright (2.00x) | 63.2% | 64.0% | 66.7% | [[43,27],[12,24]] |
+
+The improved model fails the same way: dimming nearly triples false alarms (17 to 45 of 70 authentic chips), and brightening washes out detail so it misses 12 of 36 counterfeits instead of 5. Better clean-image accuracy did not buy robustness to lighting.

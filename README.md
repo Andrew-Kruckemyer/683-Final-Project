@@ -192,3 +192,9 @@ See the [Task 3 README](task3/README.md) for the evaluation method, detailed ana
 ```bash
 python demo.py unseen_test --cam demo_out --output unseen_predictions.csv
 ```
+
+## Task 4 — Failure analysis and security implications
+
+See [`task4/README.md`](task4/README.md): every held-out and unseen error of the final model, Grad-CAM panels comparing each failure with its most similar training image, a check showing how much colour/brightness/framing alone predicts, and the attacker's perspective with mitigations. Run with `python -m task4.failure_analysis`.
+
+Task 3 was also rerun on the final model: see the end of [`task3/README.md`](task3/README.md).
