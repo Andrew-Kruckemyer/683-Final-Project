@@ -1,0 +1,11 @@
+{
+  "task1_assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
+  "task1_inner_assignments_sha256": "ce3a5dc32d8c7b980717ef9ab2bbfa4886c9480360ce8a963d06beea9469162c",
+  "task2_source_sha256": "638d499eb085baea1cce45a71dab0c881be34cc262c5649319bcf46fa48ad12d",
+  "brightness_factors": {
+    "dim": 0.1,
+    "original": 1.0,
+    "bright": 2.0
+  },
+  "method": "Use Task 2 fold-specific inner-search selections; train on original outer-training images and evaluate original and brightness-adjusted outer-validation images."
+}

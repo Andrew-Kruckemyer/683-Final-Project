@@ -14,9 +14,9 @@ from task2 import texture as task2
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "artifacts"
 BRIGHTNESS_LEVELS = (
-    ("dim", 0.75),
+    ("dim", 0.10),
     ("original", 1.0),
-    ("bright", 1.25),
+    ("bright", 2.0),
 )
 EVALUATIONS = task2.EVALUATIONS
 METRICS = ("accuracy", "precision", "recall", "f1", "balanced_accuracy")
