@@ -1,10 +1,38 @@
-# Larger IC dataset — frozen-feature counterfeit screening
+# Image-based counterfeit IC detection — frozen-feature screening
 
-This is a fresh implementation using **only `Larger IC dataset`**. It uses a frozen pretrained ResNet50 encoder and a small regularized classifier. No API service or paid inference is used. The `IC Images` dataset is not used. Both source image folders remain untouched.
+A frozen pretrained ResNet50 turns each chip photo into features, and a small logistic-regression head labels it authentic (0) or counterfeit (1). No API service or paid inference is used.
+
+## Overview
+
+| Task | Where | Headline |
+|---|---|---|
+| 1. Baseline | this README, `detect.py` | ResNet50 global features: 68.87% on 106 grouped held-out images (team protocol) |
+| 2. Improvement | `task2/`, [`improve/`](improve/README.md) | Final model = ResNet50 whole chip + 3x3 zoomed tiles: 79.2% CV (vs. 74.5% for Task 1 features in the same harness), 8/11 on unseen images |
+| 3. Robustness | [`task3/`](task3/README.md) | Brightness 0.10x / 2.00x drops the final model from 79.2% to 53.8% / 63.2% |
+| 4. Failure analysis | [`task4/`](task4/README.md) | Model keys on package shape and photo conditions, not marking text; attacker view + mitigations |
+| Demo | `demo.py`, [`DEMO.md`](DEMO.md) | Classifies a folder, prints accuracy, writes the CSV, saves Grad-CAM heatmaps |
+
+**Data.** Training and all cross-validation use the 112-image `Larger IC dataset`. `unseen_test/` holds the 11 images from the instructor's original dataset that do not appear in the larger set (decoded-pixel hash check); they are never used for training or tuning. The rest of the original dataset duplicates larger-set images and is not in the repo.
+
+**Two sets of numbers.** Tasks 1-2 in this README choose the classifier's regularization by pooled inner accuracy (Task 1: 68.87%). `improve/` reuses the same outer folds but picks it by balanced accuracy, which gives the Task 1 features 74.5%. Compare models within one table, not across them.
+
+### Run the final model
+
+Use **Python 3.12** (the pinned `torch==2.8.0` has no wheels for 3.13+). With [uv](https://docs.astral.sh/uv/):
+
+```bash
+git clone https://github.com/Andrew-Kruckemyer/683-Final-Project.git && cd 683-Final-Project
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements-lock.txt
+python demo.py unseen_test --cam demo_out --output unseen_predictions.csv   # expect 8/11
+python demo.py "/path/to/new/images" --output predictions.csv                 # any folder
+```
+
+The first run downloads the public ResNet50 weights (~98 MB) into `artifacts/`; after that everything runs offline. `--model task1` or `--model task2` runs the earlier classifiers.
 
 ## Repository contents
 
-The repository includes the **112-image larger dataset**, source code, dependency files, the fitted small classifier, frozen configuration/split assignments, and recorded metrics/figures. The optional smaller dataset is not used by this implementation and remains local. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
+The repository includes the **112-image larger dataset**, the 11 unseen test images, source code, dependency files, the fitted classifiers, frozen configuration/split assignments, and recorded metrics/figures. Large pretrained encoder weights, intermediate feature arrays, caches, and generated experiment directories are excluded.
 
 ## Task 1 — Baseline
 
@@ -15,7 +43,7 @@ Groupmates can clone the repository and run prediction without retraining the cl
 ```bash
 git clone https://github.com/Andrew-Kruckemyer/683-Final-Project.git
 cd 683-Final-Project
-python3 -m venv .venv
+uv venv --python 3.12 .venv   # or python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python detect.py predict --input "Larger IC dataset" --output predictions.csv
 ```
@@ -33,16 +61,16 @@ To reproduce training/evaluation, reuse the included frozen assignments and run 
 
 Counterfeit (1) is positive. Primary confusion matrix, rows=true, columns=predicted, order authentic/counterfeit: `[[51,19],[14,22]]`. Cohort confusion matrix: `[[46,24],[36,0]]`. The stricter evaluation misses every counterfeit image. These results do **not** establish a dependable counterfeit detector.
 
-Always predicting authentic gives 70/106 = 66.04% accuracy and zero counterfeit recall. The primary model beats that accuracy by only three images (2.83 percentage points), while detecting 22 counterfeit images and falsely flagging 19 authentic ones. The higher primary score should not be advertised as supplier-independent accuracy. No unseen instructor test set was found or accessed. Scores from earlier entirely-package-held-out experiments are not directly comparable to this different evaluation target, grouping, encoder and sample count.
+Always predicting authentic gives 70/106 = 66.04% accuracy and zero counterfeit recall. The primary model beats that accuracy by only three images (2.83 percentage points), while detecting 22 counterfeit images and falsely flagging 19 authentic ones. The higher primary score should not be advertised as supplier-independent accuracy. This Task 1 classifier scores 6/11 on the unseen images in `unseen_test/` (`python demo.py unseen_test --model task1`). Scores from earlier entirely-package-held-out experiments are not directly comparable to this different evaluation target, grouping, encoder and sample count.
 
 ![Primary confusion matrix](artifacts/primary_confusion_matrix.png)
 
 ### Run
 
-Python 3.12 was used. On the original development machine, dependencies and model files were installed locally. For a fresh clone:
+Python 3.12 is required (`torch==2.8.0` has no wheels for Python 3.13+). For a fresh clone:
 
 ```bash
-python3 -m venv .venv
+uv venv --python 3.12 .venv   # or python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt
 ```
 
@@ -158,7 +186,7 @@ The Task 1 baseline and verification runs were completed locally.
 
 We tested high-resolution texture features, background masking, and the combination on the same 106 validation images and saved folds used in Task 1.
 
-Adding texture features raised primary accuracy from **68.87% to 69.81%** by catching one additional counterfeit. Masking alone scored **59.43%** and masking with texture scored **65.09%**. Every variant scored **43.40%** on the stricter split and missed all 36 counterfeit images. We kept ResNet50 with texture as the Task 2 model.
+Adding texture features raised primary accuracy from **68.87% to 69.81%** by catching one additional counterfeit. Masking alone scored **59.43%** and masking with texture scored **65.09%**. Every variant scored **43.40%** on the stricter split and missed all 36 counterfeit images. We kept ResNet50 with texture as the Task 2 model. The later tiled-feature model in [`improve/`](improve/README.md) replaces it as the final project model.
 
 ![Accuracy and counterfeit recall for the Task 1 baseline and all three Task 2 variants](task2/task2_performance_comparison.png)
 

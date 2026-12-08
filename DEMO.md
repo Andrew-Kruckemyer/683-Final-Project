@@ -1,18 +1,18 @@
 # Live demo runbook (13 min, Dec 9)
 
-Run everything from a local clone in Terminal. No Colab: weights and features are cached on disk, nothing needs the network, and the Mac GPU (`mps`) runs each image in about a second.
+Run everything from a local clone in Terminal. No Colab: weights and features are cached on disk, nothing needs the network, and the Mac GPU (`mps`) runs each image in about 0.3 s after a ~10 s model load.
 
 ## Night before / 30 min before class
 
 ```bash
 cd ~/683-Final-Project            # wherever the repo is cloned
 git pull
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-lock.txt
-python demo.py unseen_test --cam demo_out   # first run downloads ResNet50 (~98 MB) and warms everything up
+source .venv/bin/activate          # first time only: uv venv --python 3.12 .venv && uv pip install -r requirements-lock.txt
+python demo.py unseen_test --cam demo_out   # warm-up; expect 8/11. First run ever downloads ResNet50 (~98 MB)
 ```
 
-- Terminal: font size 20+, dark theme, window full screen. Clear history with `clear`.
+- Terminal: one full-width window (no split panes), font size 20+, dark theme. Clear history with `clear`.
+- Python must be 3.12: `python --version` inside the venv. 3.13/3.14 cannot install `torch==2.8.0`.
 - Keep a Finder window open on `demo_out/` for the heatmaps.
 - Record a full run-through with QuickTime (File > New Screen Recording) as a backup.
 

@@ -1,4 +1,4 @@
-# Optional dataset not used by the current implementation
+# Local copy of the instructor's original dataset (its 11 non-duplicate images live in unseen_test/)
 /IC Images/
 /data/
 /datasets/
@@ -70,4 +70,6 @@ Thumbs.db
 !/improve/final_model.joblib
 /improve/cache/
 /demo_out/
+/unseen_predictions.csv
+.python-version
 /artifacts/hub/
