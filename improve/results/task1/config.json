@@ -1,0 +1,12 @@
+{
+  "assignments_sha256": "a45cade6d7676415676071986253eeadcbea5636a94af130002867e5ff1759e1",
+  "inner_assignments_sha256": "ce3a5dc32d8c7b980717ef9ab2bbfa4886c9480360ce8a963d06beea9469162c",
+  "selection": "Balanced accuracy on saved Task 1 primary inner folds",
+  "selected_C_by_outer_fold": {
+    "0": 0.01,
+    "1": 1.0,
+    "2": 0.01
+  },
+  "refit_C": 1.0,
+  "refit_training_images": 112
+}

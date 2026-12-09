@@ -32,14 +32,14 @@ UNSEEN = ROOT / "unseen_test"
 CS = [0.0001, 0.001, 0.01, 0.1, 1.0]
 
 VARIANTS = {
-    "ResNet50 global (Task 1 features)": ["resnet"],
-    "ResNet50 + texture (Task 2 features)": ["resnet", "texture"],
-    "ResNet50 3x3 tiles": ["resnet_tiles"],
-    "ResNet50 global + tiles": ["resnet", "resnet_tiles"],
+    "ResNet50 whole chip (Task 1)": ["resnet"],
+    "ResNet50 whole chip + texture": ["resnet", "texture"],
+    "ResNet50 tiles only": ["resnet_tiles"],
+    "ResNet50 whole chip + tiles (Task 2)": ["resnet", "resnet_tiles"],
     "ConvNeXt global": ["convnext"],
     "ConvNeXt 3x3 tiles": ["convnext_tiles"],
     "ConvNeXt global + tiles": ["convnext", "convnext_tiles"],
-    "ResNet50 global + tiles + texture": ["resnet", "resnet_tiles", "texture"],
+    "ResNet50 whole chip + tiles + texture": ["resnet", "resnet_tiles", "texture"],
     "ResNet50 + ConvNeXt (all four)": ["resnet", "resnet_tiles", "convnext", "convnext_tiles"],
 }
 
@@ -82,17 +82,24 @@ def pick_C_on_splits(X, y, splits):
 
 
 def primary_fold_splits(rows):
+    return saved_fold_splits(rows, "primary")
+
+
+def saved_fold_splits(rows, evaluation):
     """Return the frozen outer splits and their saved inner assignments."""
+    group_key, fold_key = ("group", "fold") if evaluation == "primary" else (
+        "cohort", "cohort_fold"
+    )
     inner = baseline.csvread(baseline.OUT / "inner_assignments.csv")
-    groups = np.array([row["group"] for row in rows])
-    folds = np.array([int(row["fold"]) for row in rows])
+    groups = np.array([row[group_key] for row in rows])
+    folds = np.array([int(row[fold_key]) for row in rows])
     splits = {}
     for fold in sorted(set(folds[folds >= 0])):
         train = np.flatnonzero(folds != fold)
         validation = np.flatnonzero(folds == fold)
         if set(groups[train]) & set(groups[validation]):
-            raise ValueError(f"Group leakage in primary fold {fold}")
-        nested = saved_inner_splits(inner, "primary", fold, rows, groups, train)
+            raise ValueError(f"Group leakage in {evaluation} fold {fold}")
+        nested = saved_inner_splits(inner, evaluation, fold, rows, groups, train)
         splits[int(fold)] = (train, validation, nested)
     return splits
 
@@ -153,8 +160,11 @@ def cmd_extract(args):
 
 def cmd_evaluate(args):
     rows, paths, unseen = data()
-    splits = primary_fold_splits(rows)
-    out = args.output_dir or OUT / ("saved_folds_resnet" if args.resnet_only else "saved_folds")
+    splits = saved_fold_splits(rows, args.split)
+    folder = "saved_folds_resnet" if args.resnet_only else "saved_folds"
+    if args.split == "cohort":
+        folder += "_cohort"
+    out = args.output_dir or OUT / folder
     table, images = [], []
     for name, blocks in VARIANTS.items():
         if args.resnet_only and any(block.startswith("convnext") for block in blocks):
@@ -171,44 +181,59 @@ def cmd_evaluate(args):
     baseline.save(out / "config.json", {
         "assignments_sha256": baseline.sha(baseline.OUT / "assignments.csv"),
         "inner_assignments_sha256": baseline.sha(baseline.OUT / "inner_assignments.csv"),
-        "selection": "Balanced accuracy on saved Task 1 primary inner folds",
+        "selection": f"Balanced accuracy on saved Task 1 {args.split} inner folds",
         "demo": "Separate full-development refit using grouped tuning",
     })
-    chart(table, out / "comparison.png")
+    chart(table, out / "comparison.png", split=args.split)
     baseline.csvsave(out / "unseen_per_image.csv", images)
 
 
-def chart(table, output):
+def chart(table, output, *, split="primary"):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
 
-    names = [t["variant"] for t in table][::-1]
-    cv = [t["cv"]["accuracy"] * 100 for t in table][::-1]
-    un = [t["unseen"]["accuracy"] * 100 for t in table][::-1]
-    y = np.arange(len(names))
-    fig, ax = plt.subplots(figsize=(9, 0.55 * len(names) + 1.6))
-    h = 0.36
-    b1 = ax.barh(y + h / 2 + 0.02, cv, h, color="#257de0", label="Cross-validation (106 images, saved folds)")
-    b2 = ax.barh(y - h / 2 - 0.02, un, h, color="#f47230", label="Demo photos after refit (11)")
-    for bars in (b1, b2):
-        for bar in bars:
-            ax.text(bar.get_width() + 0.8, bar.get_y() + bar.get_height() / 2, f"{bar.get_width():.0f}%",
-                    va="center", fontsize=8, color="#333")
-    ax.axvline(66.04, color="#888", lw=1, ls="--")
-    ax.text(66.5, len(names) - 0.4, "always 'authentic' = 66%", fontsize=8, color="#666")
-    ax.set_yticks(y, names, fontsize=9)
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("Accuracy (%)")
-    ax.grid(axis="x", color="#eee")
+    by_blocks = {row["blocks"]: row for row in table}
+    models = (
+        ("resnet", "Whole chip"),
+        ("resnet_tiles", "3×3 tiles only"),
+        ("resnet+resnet_tiles", "Whole chip + 3×3 tiles"),
+    )
+    labels = [label for _, label in models]
+    cv = [by_blocks[blocks]["cv"] for blocks, _ in models]
+    demo = [by_blocks[blocks]["unseen"] for blocks, _ in models]
+    cv_n, demo_n = cv[0]["n"], demo[0]["n"]
+
+    fig, ax = plt.subplots(figsize=(9.2, 4.7))
+    x = np.arange(len(models))
+    width = 0.29
+    series = (
+        (cv, -width / 2, "#147D73", f"{split.title()} validation ({cv_n} photos)"),
+        (demo, width / 2, "#DBA01B", f"Demo refit ({demo_n} photos)"),
+    )
+    for scores, offset, color, label in series:
+        values = [score["accuracy"] for score in scores]
+        bars = ax.bar(x + offset, values, width, color=color, label=label, zorder=3)
+        ax.bar_label(bars, labels=[f"{value:.2%}" for value in values],
+                     padding=4, fontsize=10, color="#203644")
+
+    ax.set_xticks(x, labels, fontsize=11)
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))
+    ax.set_ylabel("Accuracy")
+    ax.grid(axis="y", color="#E1E9ED", linewidth=0.8)
     ax.set_axisbelow(True)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.18), ncol=2, fontsize=8, frameon=False)
-    ax.set_title("Task 2 improvements: accuracy by feature set", loc="left", fontsize=11)
-    fig.tight_layout()
-    fig.savefig(output, dpi=150)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color("#ABB9C2")
+    ax.tick_params(length=0, pad=7)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.11), ncol=2, frameon=False)
+    fig.suptitle("Task 2 — Whole-chip and tiled ResNet50 accuracy",
+                 fontsize=16, fontweight="bold", color="#163E42")
+    fig.tight_layout(rect=(0, 0, 1, 0.90))
+    fig.savefig(output, dpi=210)
     plt.close(fig)
 
 
@@ -222,6 +247,7 @@ def main():
     v = sub.add_parser("evaluate")
     v.add_argument("--resnet-only", action="store_true",
                    help="run the ResNet50 and texture comparison without ConvNeXt")
+    v.add_argument("--split", choices=("primary", "cohort"), default="primary")
     v.add_argument("--output-dir", type=Path)
     v.set_defaults(func=cmd_evaluate)
     args = ap.parse_args()

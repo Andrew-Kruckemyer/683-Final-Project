@@ -22,16 +22,16 @@ Slides are kept outside the repo; speaker notes on each slide have the timing.
 
 | Time | Where | What |
 |---|---|---|
-| 0:00-4:00 | Slides 1-4 | Problem, data, approach (Task 1a), evaluation + final confusion matrix (Task 1c) |
+| 0:00-4:00 | Slides 1-4 | Problem, data, approach (Task 1a), evaluation + whole-chip confusion matrix at 70.75% (Task 1c) |
 | 4:00 | Slide 5 "Live demo" | Switch to Terminal |
-| 4:00-5:30 | Terminal | One unseen chip end to end: `python demo.py unseen_test/Counterfeit/C-T-64QFP-14F-SM.png --cam demo_out && open demo_out/C-T-64QFP-14F-SM_cam.png` |
-| 5:30-7:00 | Terminal | All 11 unseen images vs. truth: `python demo.py unseen_test --cam demo_out --output unseen_predictions.csv` |
+| 4:00-5:30 | Terminal | One demo chip end to end: `python demo.py unseen_test/Counterfeit/C-T-64QFP-14F-SM.png --cam demo_out && open demo_out/C-T-64QFP-14F-SM_cam.png` |
+| 5:30-7:00 | Terminal | All 11 demo images vs. truth: `python demo.py unseen_test --cam demo_out --output unseen_predictions.csv` |
 | 7:00-7:45 | Terminal | Deliverable CSV: `cat unseen_predictions.csv` |
-| 7:45-9:00 | Terminal | Baseline vs. improved on the same images: `python demo.py unseen_test --model task1` (then point back to the improved run) |
+| 7:45-9:00 | Terminal | Run the whole-chip baseline with `python demo.py unseen_test --model task1`. Both checkpoints score 8/11. Task 1 catches 4 of 5 counterfeits and Task 2 catches 3 of 5. |
 | 9:00-12:30 | Slides 6-9 | Task 2 chart, Task 3 brightness, Task 4 failures (open `demo_out/C-T-64QFP-11F-SM_cam.png` live if time allows), attacker view |
 | 12:30-13:00 | | Questions |
 
-Keep the demo to one model story: baseline features vs. the final model. The other variants (ConvNeXt, texture, mixes) live in one chart and the report, not in the terminal.
+Explain the validation result as one change. Adding tiles moved primary accuracy from **70.75%** to **79.25%**, with eight fewer false alarms and one fewer missed counterfeit. Describe the 11-photo demo separately.
 
 ## If something breaks
 

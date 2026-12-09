@@ -1,4 +1,4 @@
-# Task 2 extension — Tiled features
+# Task 2 — Tiled features
 
 The extension splits the chip crop into nine overlapping tiles and resizes each to 448 pixels. ResNet50 or ConvNeXt-Small embeds the whole crop, the tiles, or both. The tile feature vectors are averaged. A class-balanced logistic classifier uses the resulting features.
 
@@ -8,11 +8,11 @@ All variants use the same Task 1 primary outer folds and **106 held-out images**
 
 | Feature set | Accuracy | Balanced accuracy | Precision | Recall | F1 | Confusion matrix | Demo refit |
 |---|---:|---:|---:|---:|---:|---|---:|
-| ResNet50 global (Task 1 features) | 70.75% | 73.81% | 54.55% | 83.33% | 65.93% | `[[45, 25], [6, 30]]` | 8/11 |
-| ResNet50 + texture (Task 2 features) | 71.70% | 74.52% | 55.56% | 83.33% | 66.67% | `[[46, 24], [6, 30]]` | 8/11 |
-| ResNet50 3x3 tiles | 81.13% | 83.69% | 66.00% | 91.67% | 76.74% | `[[53, 17], [3, 33]]` | 7/11 |
-| ResNet50 global + tiles | 79.25% | 80.91% | 64.58% | 86.11% | 73.81% | `[[53, 17], [5, 31]]` | 8/11 |
-| ResNet50 global + tiles + texture | 79.25% | 80.91% | 64.58% | 86.11% | 73.81% | `[[53, 17], [5, 31]]` | 8/11 |
+| ResNet50 whole chip (Task 1) | 70.75% | 73.81% | 54.55% | 83.33% | 65.93% | `[[45, 25], [6, 30]]` | 8/11 |
+| ResNet50 whole chip + texture | 71.70% | 74.52% | 55.56% | 83.33% | 66.67% | `[[46, 24], [6, 30]]` | 8/11 |
+| ResNet50 tiles only | 81.13% | 83.69% | 66.00% | 91.67% | 76.74% | `[[53, 17], [3, 33]]` | 7/11 |
+| ResNet50 whole chip + tiles (Task 2) | 79.25% | 80.91% | 64.58% | 86.11% | 73.81% | `[[53, 17], [5, 31]]` | 8/11 |
+| ResNet50 whole chip + tiles + texture | 79.25% | 80.91% | 64.58% | 86.11% | 73.81% | `[[53, 17], [5, 31]]` | 8/11 |
 
 Confusion matrix rows are true labels and columns are predictions, ordered authentic (0), counterfeit (1). The demo column uses a separate refit on all 112 development images. The 11 demo photos are held out from that refit and were used to compare model variants. The professor's blind test is separate.
 
@@ -26,10 +26,10 @@ The shipped whole-chip-plus-tiles checkpoint scores **8/11** and catches **3/5**
 
 ```bash
 python -m improve.evaluate evaluate --resnet-only
-python demo.py unseen_test --cam demo_out --output unseen_predictions.csv
+python demo.py unseen_test --model task2 --cam demo_out --output unseen_predictions.csv
 ```
 
-The first command evaluates the five ResNet50 variants above and writes to `improve/results/saved_folds_resnet/`. The command without `--resnet-only` adds the ConvNeXt variants and writes to `improve/results/saved_folds/`. Use `extract` to precompute feature caches. The encoder weights download on first use.
+The first command evaluates the five ResNet50 variants above and writes to `improve/results/saved_folds_resnet/`. The command without `--resnet-only` adds the ConvNeXt variants and writes to `improve/results/saved_folds/`. Add `--split cohort` to score the stricter source and marking folds. Use `extract` to precompute feature caches. The encoder weights download on first use.
 
 The demo uses the checked-in checkpoint. To refit that configuration on the 112 development images, run:
 

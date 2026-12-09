@@ -1,6 +1,6 @@
 [
   {
-    "variant": "ResNet50 global (Task 1 features)",
+    "variant": "ResNet50 whole chip (Task 1)",
     "blocks": "resnet",
     "final_C": 1.0,
     "cv": {
@@ -46,7 +46,7 @@
     }
   },
   {
-    "variant": "ResNet50 + texture (Task 2 features)",
+    "variant": "ResNet50 whole chip + texture",
     "blocks": "resnet+texture",
     "final_C": 1.0,
     "cv": {
@@ -92,7 +92,7 @@
     }
   },
   {
-    "variant": "ResNet50 3x3 tiles",
+    "variant": "ResNet50 tiles only",
     "blocks": "resnet_tiles",
     "final_C": 1.0,
     "cv": {
@@ -138,7 +138,7 @@
     }
   },
   {
-    "variant": "ResNet50 global + tiles",
+    "variant": "ResNet50 whole chip + tiles (Task 2)",
     "blocks": "resnet+resnet_tiles",
     "final_C": 0.1,
     "cv": {
@@ -184,7 +184,7 @@
     }
   },
   {
-    "variant": "ResNet50 global + tiles + texture",
+    "variant": "ResNet50 whole chip + tiles + texture",
     "blocks": "resnet+resnet_tiles+texture",
     "final_C": 0.1,
     "cv": {

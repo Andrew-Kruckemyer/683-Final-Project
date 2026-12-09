@@ -1,4 +1,4 @@
-"""Frozen ResNet50 + regularized logistic regression; grouped nested evaluation."""
+"""Train the Task 1 whole-chip baseline or classify a folder of IC images."""
 
 import argparse
 import csv
@@ -34,6 +34,7 @@ import joblib
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "artifacts"
+TASK1_OUT = ROOT / "improve" / "results" / "task1"
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
 EXT = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 SEED = 683
@@ -644,15 +645,32 @@ def train(args):
         plt.close(fig)
 
 
+def task1_feature(path, model, dev):
+    values = feature(path, model, dev)
+    return values / np.sqrt(values.size)
+
+
+def train_task1(args):
+    from improve.baseline import train_baseline
+
+    train_baseline(args.output_dir)
+
+
 def predict(args):
     paths = images(args.input)
     dev = device(args.device)
     rows = []
     if paths:
         model = encoder(dev)
-        clf = joblib.load(OUT / "classifier.joblib")
+        if args.legacy:
+            clf = joblib.load(OUT / "classifier.joblib")
+            extract_feature = feature
+        else:
+            clf = joblib.load(TASK1_OUT / "classifier.joblib")["model"]
+            extract_feature = task1_feature
         for i, p in enumerate(paths):
-            label = int(clf.predict(feature(p, model, dev).reshape(1, -1))[0])
+            values = extract_feature(p, model, dev)
+            label = int(clf.predict(values.reshape(1, -1))[0])
             rows.append(
                 dict(image_id=p.relative_to(Path(args.input)).as_posix(), predicted_label=label)
             )
@@ -665,11 +683,15 @@ def predict(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for name, fn in [("prepare", prepare), ("extract", extract), ("train", train)]:
+    current = subs.add_parser("train", help="train and evaluate the Task 1 whole-chip baseline")
+    current.add_argument("--output-dir", type=Path, default=TASK1_OUT)
+    current.set_defaults(func=train_task1)
+    for name, fn in [("prepare", prepare), ("extract", extract), ("legacy-train", train)]:
         p = subs.add_parser(name)
         p.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
         p.set_defaults(func=fn)
-    p = subs.add_parser("predict")
+    p = subs.add_parser("predict", help="predict with the Task 1 whole-chip baseline")
+    p.add_argument("--legacy", action="store_true", help="use the earlier archived classifier")
     p.add_argument("--input", required=True)
     p.add_argument("--output", default="predictions.csv")
     p.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")

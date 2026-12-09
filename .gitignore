@@ -68,6 +68,7 @@ Thumbs.db
 
 # Improvement experiments: keep the final model, results and unseen test images; drop feature caches
 !/improve/final_model.joblib
+!/improve/results/task1/classifier.joblib
 /improve/cache/
 /demo_out/
 /unseen_predictions.csv

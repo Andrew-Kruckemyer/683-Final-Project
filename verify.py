@@ -1,4 +1,7 @@
-"""Verify source integrity, grouped/nested evaluation, metrics and batch inference."""
+"""Verify archived classifier outputs and fixtures from the earlier experiment.
+
+The legacy predictions fixture comes from `detect.py predict --legacy`.
+"""
 
 import numpy as np
 import joblib

@@ -1,7 +1,7 @@
 """Live demo: classify IC images with the final (Task 2) model and explain each decision.
 
 Usage:
-    python demo.py <image-or-folder> [--model improved|task2|task1] [--cam OUTDIR] [--output CSV]
+    python demo.py <image-or-folder> [--model task1|task2|texture] [--cam OUTDIR] [--output CSV]
 
 For every image it prints the prediction, the model's confidence, and (when the
 true label is known from an Authentic/Counterfeit folder or an A-/C- filename
@@ -22,10 +22,11 @@ import detect as baseline
 
 ROOT = baseline.ROOT
 MODELS = {
-    "task1": ROOT / "artifacts" / "classifier.joblib",
-    "task2": ROOT / "task2" / "artifacts" / "classifier.joblib",
-    "improved": ROOT / "improve" / "final_model.joblib",
+    "task1": baseline.TASK1_OUT / "classifier.joblib",
+    "task2": ROOT / "improve" / "final_model.joblib",
+    "texture": ROOT / "task2" / "artifacts" / "classifier.joblib",
 }
+MODEL_ALIASES = {"improved": "task2"}
 NAMES = {0: "AUTHENTIC", 1: "COUNTERFEIT"}
 GREEN, RED, DIM, BOLD, END = "\033[92m", "\033[91m", "\033[2m", "\033[1m", "\033[0m"
 
@@ -42,15 +43,16 @@ def true_label(path):
 
 
 def load(model_name):
-    obj = joblib.load(MODELS[model_name])
+    obj = joblib.load(MODELS[MODEL_ALIASES.get(model_name, model_name)])
     return obj["model"] if isinstance(obj, dict) else obj
 
 
 def features(path, encoder, dev, model_name):
-    resnet = baseline.feature(path, encoder, dev)
+    model_name = MODEL_ALIASES.get(model_name, model_name)
     if model_name == "task1":
-        return resnet
-    if model_name == "improved":
+        return baseline.task1_feature(path, encoder, dev)
+    resnet = baseline.feature(path, encoder, dev)
+    if model_name == "task2":
         from improve.features import ResNet, extract_one
 
         net = ResNet.__new__(ResNet)
@@ -66,10 +68,10 @@ def linear_resnet_weights(pipe, model_name):
     """Collapse scaler + logistic head into weights over the 4,096 ResNet features."""
     head = pipe.steps[-1][1]
     coef = head.coef_[0]
-    if model_name in ("task1", "improved"):
+    model_name = MODEL_ALIASES.get(model_name, model_name)
+    if model_name in ("task1", "task2"):
         scaler = pipe.steps[0][1]
-        k = 1 / np.sqrt(4096) if model_name == "improved" else 1.0
-        return k * coef[:4096] / scaler.scale_[:4096], scaler.mean_[:4096]
+        return coef[:4096] / (np.sqrt(4096) * scaler.scale_[:4096]), scaler.mean_[:4096]
     ct = pipe.steps[0][1]
     scaler = ct.named_transformers_["resnet"]
     return coef[:4096] / scaler.scale_, scaler.mean_
@@ -115,7 +117,7 @@ def gradcam(path, encoder, dev, pipe, model_name, out_path):
     axes[1].imshow(np.asarray(heat), cmap="jet", alpha=0.45)
     title = (
         "Whole-chip branch: counterfeit evidence"
-        if model_name == "improved"
+        if MODEL_ALIASES.get(model_name, model_name) == "task2"
         else "Regions pushing toward COUNTERFEIT"
     )
     axes[1].set_title(title)
@@ -131,7 +133,7 @@ def gradcam(path, encoder, dev, pipe, model_name, out_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", type=Path)
-    ap.add_argument("--model", choices=list(MODELS), default="improved")
+    ap.add_argument("--model", choices=(*MODELS, *MODEL_ALIASES), default="task2")
     ap.add_argument("--cam", type=Path, help="folder to save Grad-CAM heatmaps")
     ap.add_argument("--output", type=Path, help="optional CSV of image_id,predicted_label")
     ap.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
