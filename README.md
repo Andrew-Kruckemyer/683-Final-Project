@@ -29,6 +29,8 @@ python demo.py "/path/to/images" --model task2 --output predictions.csv
 
 The first run downloads the public ResNet50 weights. Subsequent inference can run offline. The command accepts one image or a folder, searches folders recursively, and writes `image_id,predicted_label`. For folders, `image_id` is the relative path within the input folder. The classifier uses image pixels. With `--cam`, the demo also saves whole-chip Grad-CAM heatmaps. [Live demo runbook](DEMO.md)
 
+[Final model classifications for the 11 demo photos](improve/results/task2_demo_predictions.csv)
+
 ## Data and evaluation
 
 The instructor's larger development dataset contains **112 photos** across five package families (70 authentic, 42 counterfeit). Class labels come from the `Authentic` and `Counterfeit` folders. The audit identified 56 apparent chip IDs and grouped known views and suspected near-duplicate captures into 35 primary groups. Chip identity and physical lot membership were inferred from the supplied photos and labels. Background, lighting, and printed markings can correlate with class.
